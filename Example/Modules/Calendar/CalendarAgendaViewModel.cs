@@ -69,7 +69,7 @@ public sealed partial class CalendarAgendaViewModel : AppViewModelBase
 
     private void SelectDay(CalendarDayEventArgs e)
     {
-        DayEvents = e.Day.Events;
+        DayEvents = SelectedDate is null ? [] : e.Day.Events;
         UpdateState();
     }
 

@@ -61,6 +61,7 @@ public partial class ClamCalendarView
     public void CancelInteraction()
     {
         ObjectDisposedException.ThrowIf(disposed, this);
+        RequireUiThread();
         CancelInput();
     }
 

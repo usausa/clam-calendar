@@ -6,11 +6,11 @@ public partial class ClamCalendarView
 {
     public static readonly BindableProperty SelectionModeProperty = BindableProperty.Create(nameof(SelectionMode), typeof(CalendarSelectionMode), typeof(ClamCalendarView), CalendarSelectionMode.None, propertyChanged: OnRenderInputChanged);
     public static readonly BindableProperty SelectedDateProperty = BindableProperty.Create(nameof(SelectedDate), typeof(DateOnly?), typeof(ClamCalendarView), defaultBindingMode: BindingMode.TwoWay, propertyChanged: OnSelectionValueChanged);
-    public static readonly BindableProperty SelectedDatesProperty = BindableProperty.Create(nameof(SelectedDates), typeof(ObservableCollection<DateOnly>), typeof(ClamCalendarView), defaultValueCreator: static _ => new ObservableCollection<DateOnly>(), propertyChanged: OnSelectedDatesChanged);
+    public static readonly BindableProperty SelectedDatesProperty = BindableProperty.Create(nameof(SelectedDates), typeof(ObservableCollection<DateOnly>), typeof(ClamCalendarView), defaultValueCreator: static _ => new ObservableCollection<DateOnly>(), validateValue: static (_, value) => ValidateNotNull(value, nameof(SelectedDates)), propertyChanged: OnSelectedDatesChanged);
     public static readonly BindableProperty SelectedStartDateProperty = BindableProperty.Create(nameof(SelectedStartDate), typeof(DateOnly?), typeof(ClamCalendarView), defaultBindingMode: BindingMode.TwoWay, propertyChanged: OnSelectionValueChanged);
     public static readonly BindableProperty SelectedEndDateProperty = BindableProperty.Create(nameof(SelectedEndDate), typeof(DateOnly?), typeof(ClamCalendarView), defaultBindingMode: BindingMode.TwoWay, propertyChanged: OnSelectionValueChanged);
     public static readonly BindableProperty AllowDeselectProperty = BindableProperty.Create(nameof(AllowDeselect), typeof(bool), typeof(ClamCalendarView), true);
-    public static readonly BindableProperty MaxSelectableDaysProperty = BindableProperty.Create(nameof(MaxSelectableDays), typeof(int), typeof(ClamCalendarView), 0, validateValue: static (_, value) => (int)value >= 0);
+    public static readonly BindableProperty MaxSelectableDaysProperty = BindableProperty.Create(nameof(MaxSelectableDays), typeof(int), typeof(ClamCalendarView), 0, validateValue: static (_, value) => ValidateCount(value, nameof(MaxSelectableDays)));
     public static readonly BindableProperty DisabledDatesProperty = BindableProperty.Create(nameof(DisabledDates), typeof(IEnumerable<DateOnly>), typeof(ClamCalendarView), propertyChanged: OnDisabledDatesChanged);
 
     private readonly CalendarCollectionWatcher disabledDatesWatcher;
@@ -78,6 +78,7 @@ public partial class ClamCalendarView
     public void ClearSelection()
     {
         ObjectDisposedException.ThrowIf(disposed, this);
+        RequireUiThread();
         selectionUpdating = true;
         try
         {
@@ -188,7 +189,7 @@ public partial class ClamCalendarView
 
     private static void OnSelectionValueChanged(BindableObject bindable, object oldValue, object newValue)
     {
-        var view = (ClamCalendarView)bindable;
+        var view = ChangedView(bindable);
         if (!view.selectionUpdating)
         {
             view.OnSelectionChanged();
@@ -197,24 +198,31 @@ public partial class ClamCalendarView
 
     private static void OnSelectedDatesChanged(BindableObject bindable, object oldValue, object newValue)
     {
-        var view = (ClamCalendarView)bindable;
+        var view = ChangedView(bindable);
         view.selectedDatesWatcher.Watch(newValue);
         view.OnSelectionChanged();
     }
 
     private static void OnDisabledDatesChanged(BindableObject bindable, object oldValue, object newValue)
     {
-        var view = (ClamCalendarView)bindable;
+        var view = ChangedView(bindable);
         view.disabledDatesWatcher.Watch(newValue);
         view.UpdateDisabledDates();
     }
 
     private void OnSelectedDatesCollectionChanged()
     {
+        RequireUiThread();
         if (!selectionUpdating)
         {
             OnSelectionChanged();
         }
+    }
+
+    private void OnDisabledDatesCollectionChanged()
+    {
+        RequireUiThread();
+        UpdateDisabledDates();
     }
 
     private void UpdateDisabledDates()

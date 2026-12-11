@@ -6,12 +6,74 @@ public sealed class NavigationTests
     public void MonthOffsetsCrossYearsAndStopAtTheCalendarLimits()
     {
         // Act & Assert
-        Assert.Equal(new DateOnly(2027, 1, 1), CalendarNavigation.OffsetMonth(new DateOnly(2026, 11, 15), 2));
-        Assert.Equal(new DateOnly(2025, 12, 1), CalendarNavigation.OffsetMonth(new DateOnly(2026, 1, 31), -1));
-        Assert.Equal(new DateOnly(2026, 9, 1), CalendarNavigation.OffsetMonth(new DateOnly(2026, 9, 20), 0));
-        Assert.Null(CalendarNavigation.OffsetMonth(DateOnly.MaxValue, 1));
-        Assert.Null(CalendarNavigation.OffsetMonth(DateOnly.MinValue, -1));
-        Assert.Equal(new DateOnly(9999, 12, 1), CalendarNavigation.OffsetMonth(new DateOnly(9999, 11, 1), 1));
+        Assert.Equal(new DateOnly(2027, 1, 1), CalendarNavigation.OffsetMonth(new DateOnly(2026, 11, 15), 2, DayOfWeek.Monday, true));
+        Assert.Equal(new DateOnly(2025, 12, 1), CalendarNavigation.OffsetMonth(new DateOnly(2026, 1, 31), -1, DayOfWeek.Monday, true));
+        Assert.Equal(new DateOnly(2026, 9, 1), CalendarNavigation.OffsetMonth(new DateOnly(2026, 9, 20), 0, DayOfWeek.Monday, true));
+        Assert.Null(CalendarNavigation.OffsetMonth(DateOnly.MaxValue, 1, DayOfWeek.Saturday, false));
+        Assert.Null(CalendarNavigation.OffsetMonth(DateOnly.MinValue, -1, DayOfWeek.Monday, true));
+        Assert.Equal(new DateOnly(9999, 12, 1), CalendarNavigation.OffsetMonth(new DateOnly(9999, 11, 1), 1, DayOfWeek.Saturday, false));
+        Assert.Null(CalendarNavigation.OffsetMonth(new DateOnly(9999, 11, 1), 1, DayOfWeek.Monday, true));
+        Assert.Null(CalendarNavigation.OffsetMonth(new DateOnly(1, 2, 1), -1, DayOfWeek.Sunday, true));
+        Assert.Equal(new DateOnly(9999, 10, 1), CalendarNavigation.OffsetMonth(DateOnly.MaxValue, -1, DayOfWeek.Monday, true));
+    }
+
+    [Theory]
+    [InlineData(DayOfWeek.Monday, true, 1, 1, 9999, 11)]
+    [InlineData(DayOfWeek.Monday, false, 1, 1, 9999, 11)]
+    [InlineData(DayOfWeek.Sunday, true, 1, 2, 9999, 11)]
+    [InlineData(DayOfWeek.Saturday, true, 1, 2, 9999, 11)]
+    [InlineData(DayOfWeek.Saturday, false, 1, 2, 9999, 12)]
+    public void ShownMonthsAreTheMonthsWhoseRowsFitTheCalendar(DayOfWeek firstDayOfWeek, bool fixedWeekRows, int firstYear, int firstMonth, int lastYear, int lastMonth)
+    {
+        // Act & Assert
+        Assert.Equal(new DateOnly(firstYear, firstMonth, 1), CalendarNavigation.FirstShownMonth(firstDayOfWeek, fixedWeekRows));
+        Assert.Equal(new DateOnly(lastYear, lastMonth, 1), CalendarNavigation.LastShownMonth(firstDayOfWeek, fixedWeekRows));
+        Assert.Equal(new DateOnly(lastYear, lastMonth, 1), CalendarNavigation.ShownMonth(DateOnly.MaxValue, firstDayOfWeek, fixedWeekRows));
+        Assert.Equal(new DateOnly(firstYear, firstMonth, 1), CalendarNavigation.ShownMonth(DateOnly.MinValue, firstDayOfWeek, fixedWeekRows));
+        Assert.Equal(new DateOnly(2026, 9, 1), CalendarNavigation.ShownMonth(new DateOnly(2026, 9, 20), firstDayOfWeek, fixedWeekRows));
+    }
+
+    [Theory]
+    [InlineData(DayOfWeek.Monday, true)]
+    [InlineData(DayOfWeek.Sunday, true)]
+    [InlineData(DayOfWeek.Sunday, false)]
+    [InlineData(DayOfWeek.Saturday, false)]
+    public void ViewShowsTheNearestMonthItCanHoldAtTheCalendarLimits(DayOfWeek firstDayOfWeek, bool fixedWeekRows)
+    {
+        // Arrange
+        using var view = new ClamCalendarView();
+        view.FirstDayOfWeek = firstDayOfWeek;
+        view.FixedWeekRows = fixedWeekRows;
+        var first = CalendarNavigation.FirstShownMonth(firstDayOfWeek, fixedWeekRows);
+        var last = CalendarNavigation.LastShownMonth(firstDayOfWeek, fixedWeekRows);
+
+        // Act
+        view.DisplayDate = DateOnly.MaxValue;
+
+        // Assert
+        Assert.Equal((last.Year, last.Month), (view.Month.Year, view.Month.Month));
+        Assert.False(view.CanNavigate(1));
+        Assert.True(view.CanNavigate(-1));
+
+        // Act
+        view.Navigate(-1);
+
+        // Assert
+        Assert.Equal(last.AddMonths(-1), view.DisplayDate);
+
+        // Act
+        view.DisplayDate = default;
+
+        // Assert
+        Assert.Equal((first.Year, first.Month), (view.Month.Year, view.Month.Month));
+        Assert.False(view.CanNavigate(-1));
+        Assert.True(view.CanNavigate(1));
+
+        // Act
+        view.Navigate(1);
+
+        // Assert
+        Assert.Equal(first.AddMonths(1), view.DisplayDate);
     }
 
     [Fact]
@@ -179,12 +241,38 @@ public sealed class NavigationTests
     }
 
     [Fact]
-    public void DateChangeDelayReachesTheNextDayWithAMargin()
+    public void DateCheckDelayIsAMinuteAtMostAndReachesTheNextDayWithAMargin()
     {
         // Act & Assert
-        Assert.Equal(TimeSpan.FromDays(1) + TimeSpan.FromSeconds(1), CalendarNavigation.NextDateChangeDelay(new DateTime(2026, 10, 19, 0, 0, 0, DateTimeKind.Local)));
-        Assert.Equal(TimeSpan.FromHours(12) + TimeSpan.FromSeconds(1), CalendarNavigation.NextDateChangeDelay(new DateTime(2026, 10, 19, 12, 0, 0, DateTimeKind.Local)));
-        Assert.Equal(TimeSpan.FromSeconds(32), CalendarNavigation.NextDateChangeDelay(new DateTime(2026, 10, 19, 23, 59, 29, DateTimeKind.Local)));
-        Assert.Equal(TimeSpan.FromSeconds(1.5), CalendarNavigation.NextDateChangeDelay(new DateTime(2026, 10, 19, 23, 59, 59, 500, DateTimeKind.Local)));
+        Assert.Equal(TimeSpan.FromMinutes(1), CalendarNavigation.NextDateCheckDelay(new DateTime(2026, 10, 19, 0, 0, 0, DateTimeKind.Local)));
+        Assert.Equal(TimeSpan.FromMinutes(1), CalendarNavigation.NextDateCheckDelay(new DateTime(2026, 3, 8, 0, 0, 1, DateTimeKind.Local)));
+        Assert.Equal(TimeSpan.FromMinutes(1), CalendarNavigation.NextDateCheckDelay(new DateTime(2026, 10, 19, 12, 0, 0, DateTimeKind.Local)));
+        Assert.Equal(TimeSpan.FromMinutes(1), CalendarNavigation.NextDateCheckDelay(new DateTime(2026, 10, 19, 23, 59, 0, DateTimeKind.Local)));
+        Assert.Equal(TimeSpan.FromSeconds(32), CalendarNavigation.NextDateCheckDelay(new DateTime(2026, 10, 19, 23, 59, 29, DateTimeKind.Local)));
+        Assert.Equal(TimeSpan.FromSeconds(1.5), CalendarNavigation.NextDateCheckDelay(new DateTime(2026, 10, 19, 23, 59, 59, 500, DateTimeKind.Local)));
+    }
+
+    [Fact]
+    public void DateTimerComparesTheDateAgainWithinAMinute()
+    {
+        // Arrange
+        using var view = new ClamCalendarView();
+
+        // Act
+        view.Handler = new TestViewHandler();
+
+        // Assert
+        var timer = ((TestDispatcher)view.Dispatcher).LastTimer;
+        Assert.NotNull(timer);
+        Assert.True(timer.IsRunning);
+        Assert.InRange(timer.Interval, TimeSpan.Zero, TimeSpan.FromMinutes(1));
+
+        // Act
+        timer.Stop();
+        timer.Fire();
+
+        // Assert
+        Assert.True(timer.IsRunning);
+        Assert.InRange(timer.Interval, TimeSpan.Zero, TimeSpan.FromMinutes(1));
     }
 }

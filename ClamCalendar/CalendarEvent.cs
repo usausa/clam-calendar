@@ -14,7 +14,7 @@ public sealed class CalendarEvent
 
     public Color BackgroundColor { get; init; } = Colors.LightGray;
 
-    public Color TextColor { get; init; } = Colors.White;
+    public Color? TextColor { get; init; }
 
     // Drawn before the title, for example an emoji
     public string? LeadingGlyph { get; init; }

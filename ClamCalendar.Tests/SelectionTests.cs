@@ -46,6 +46,17 @@ public sealed class SelectionTests
     }
 
     [Fact]
+    public void RangeReachesTheLastDayOfTheCalendar()
+    {
+        // Arrange
+        var start = new DateOnly(9999, 12, 30);
+
+        // Act & Assert
+        Assert.Equal((start, DateOnly.MaxValue), CalendarSelectionLogic.TapRange(start, null, DateOnly.MaxValue, 0, static _ => false));
+        Assert.Equal((DateOnly.MaxValue, null), CalendarSelectionLogic.TapRange(start, null, DateOnly.MaxValue, 0, static date => date == DateOnly.MaxValue));
+    }
+
+    [Fact]
     public void RangeRestartsWhenItCrossesADisabledDayOrExceedsTheLimit()
     {
         // Act & Assert
@@ -218,10 +229,8 @@ public sealed class SelectionTests
         // Arrange
         view.MaxSelectableDays = 3;
 
-        // Act
-        view.MaxSelectableDays = -1;
-
-        // Assert
+        // Act & Assert
+        Assert.Throws<ArgumentOutOfRangeException>(() => view.MaxSelectableDays = -1);
         Assert.Equal(3, view.MaxSelectableDays);
     }
 }

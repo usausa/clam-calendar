@@ -48,9 +48,9 @@ internal static class CalendarSelectionLogic
             return (date, null);
         }
 
-        for (var current = rangeStart; current <= rangeEnd; current = current.AddDays(1))
+        for (var number = rangeStart.DayNumber; number <= rangeEnd.DayNumber; number++)
         {
-            if (isDisabled(current))
+            if (isDisabled(DateOnly.FromDayNumber(number)))
             {
                 return (date, null);
             }

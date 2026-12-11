@@ -66,6 +66,7 @@ public partial class ClamCalendarView
     public void GoToToday()
     {
         ObjectDisposedException.ThrowIf(disposed, this);
+        RequireUiThread();
         DisplayDate = CalendarNavigation.ClampMonth(EffectiveToday, MinDate, MaxDate);
     }
 
@@ -73,19 +74,26 @@ public partial class ClamCalendarView
     public void Navigate(int months)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        if (CalendarNavigation.OffsetMonth(DisplayDate, months) is { } target)
+        RequireUiThread();
+        if (OffsetMonth(months) is { } target)
         {
             DisplayDate = CalendarNavigation.ClampMonth(target, MinDate, MaxDate);
         }
     }
 
     public bool CanNavigate(int months) =>
-        (CalendarNavigation.OffsetMonth(DisplayDate, months) is { } target) && CalendarNavigation.IsMonthWithinLimits(target, MinDate, MaxDate);
+        (OffsetMonth(months) is { } target) && CalendarNavigation.IsMonthWithinLimits(target, MinDate, MaxDate);
+
+    private DateOnly ShownMonth(DateOnly date) =>
+        CalendarNavigation.ShownMonth(date, FirstDayOfWeek, FixedWeekRows);
+
+    private DateOnly? OffsetMonth(int months) =>
+        CalendarNavigation.OffsetMonth(DisplayDate, months, FirstDayOfWeek, FixedWeekRows);
 
     private static void OnDisplayDateChanged(BindableObject bindable, object oldValue, object newValue)
     {
-        var view = (ClamCalendarView)bindable;
-        var direction = CalendarNavigation.MonthIndex((DateOnly)newValue).CompareTo(CalendarNavigation.MonthIndex((DateOnly)oldValue));
+        var view = ChangedView(bindable);
+        var direction = CalendarNavigation.MonthIndex(view.ShownMonth((DateOnly)newValue)).CompareTo(CalendarNavigation.MonthIndex(view.ShownMonth((DateOnly)oldValue)));
         if (direction == 0)
         {
             return;
@@ -99,7 +107,7 @@ public partial class ClamCalendarView
     // A command assigned while the view is attached receives the current range at once, so a late binding still loads the first month
     private static void OnDisplayDateChangedCommandChanged(BindableObject bindable, object oldValue, object newValue)
     {
-        var view = (ClamCalendarView)bindable;
+        var view = ChangedView(bindable);
         if (!view.disposed && (view.Handler is not null) && (newValue is ICommand command))
         {
             ExecuteCommand(command, view.CreateDisplayDateChangedEventArgs());

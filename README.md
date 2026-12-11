@@ -65,9 +65,9 @@ Swipe horizontally to move between months, tap a day to select it and long press
 |---|---|
 | Text | `FontFamily` with per character fallback through `FallbackFonts` of SkiaExtension, and a font size per part |
 | Header | `HeaderHeight`, `HeaderFormat`, `HeaderFormatter`, the navigation and today buttons, `MonthIndicatorColor` for the watermark |
-| Weekdays | `WeekdayHeaderHeight`, `WeekdayNameStyle`, colors of Saturday and Sunday |
+| Weekdays | `WeekdayHeaderHeight`, `WeekdayNameFormat`, colors of Saturday and Sunday |
 | Days | `DateRowHeight`, `DateNumberShape`, `DateNumberSize`, `GridLineMode`, colors of the days outside the month and the disabled days |
-| Today and selection | `TodayMarkStyle`, `TodayBackground`, `TodayTextColor`, `SelectedDayBackground`, `SelectedDayTextColor`, `MarkWidth` |
+| Today and selection | `TodayMarkStyle`, `TodayBackground`, `TodayTextColor`, `SelectedDayBackground`, `SelectedDayTextColor`, `DateNumberMarkWidth` |
 | Events | `EventDisplayMode` as bars or dots, `EventRowHeight`, `EventFontSize`, `EventDotSize`, `MaxVisibleDots`, `OverflowTextColor` |
 | Extras | `CalendarStamp` images per day, week numbers with `WeekNumberVisible`, `DayAppearances` per date and `DayPainter` for drawing of your own |
 | Theme | The `ClamCalendarThemes` dictionary carries the light and dark colors |
@@ -157,7 +157,7 @@ public sealed class CalendarViewModel : ObservableObject
 | Task | Binding |
 |---|---|
 | Month | `DisplayDate` (TwoWay), `Navigate` / `GoToToday`, `MinDate` / `MaxDate`, `DisplayDateChangedCommand` |
-| Data | `Events`, `Stamps`, `Holidays`, `DayLabels`, `DayAppearances`; `INotifyCollectionChanged` sources redraw on change |
+| Data | `Events`, `Stamps`, `Holidays`, `DayLabels`, `DayAppearances`; `INotifyCollectionChanged` sources of `Events`, `Stamps` and `Holidays` redraw on change, the dictionaries are replaced to redraw, and every change runs on the UI thread |
 | Layout | `FirstDayOfWeek`, `FixedWeekRows`, `OutsideMonthDaysVisible`, `MaxVisibleSlots`, `WeekNumberVisible`, `Culture`, `WeekdayNameFormat` |
 | Header | `HeaderVisible`, `NavigationButtonsVisible`, `TodayButtonVisible`, `HeaderFormat` (or `HeaderFormatter` for a title the format cannot build) and the button texts, or `HeaderVisible="False"` with a header of the page |
 | Selection | `SelectionMode`, `SelectedDate` / `SelectedStartDate` / `SelectedEndDate` (TwoWay), `SelectedDates`, `AllowDeselect`, `MaxSelectableDays`, `DisabledDates` |

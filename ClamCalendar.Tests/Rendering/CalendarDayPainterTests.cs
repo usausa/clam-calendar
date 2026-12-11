@@ -143,7 +143,7 @@ public sealed class CalendarDayPainterTests
         view.DayPainter = painter;
 
         // Assert
-        Assert.Same(painter, view.CreateRenderState().DayPainter);
+        Assert.Same(painter, view.PrepareRenderState().DayPainter);
     }
 
     [Fact]
@@ -171,7 +171,7 @@ public sealed class CalendarDayPainterTests
         Assert.Equal(baseline, allocated);
     }
 
-    private static (bool Selected, bool Disabled, Color TextColor) Resolve(List<CalendarDayPaintContext> calls, DateOnly date)
+    private static (bool Selected, bool Disabled, Color TextColor) Resolve(IEnumerable<CalendarDayPaintContext> calls, DateOnly date)
     {
         var context = calls.First(x => x.Day.Date == date);
         return (context.IsSelected, context.IsDisabled, context.TextColor);

@@ -6,21 +6,21 @@
 
 | Name | Type | Default | Bindable | Description |
 |---|---|---|:-:|---|
-| `DisplayDate` | `DateOnly` | today | ✓ TwoWay | Year and month to show; the day is ignored |
+| `DisplayDate` | `DateOnly` | today | ✓ TwoWay | Year and month to show; the day is ignored. At the ends of `DateOnly` the nearest month whose rows fit is shown |
 | `Events` | `IEnumerable<CalendarEvent>?` | `null` | ✓ | Events of the visible range; an `INotifyCollectionChanged` source rebuilds the month on change |
-| `Stamps` | `IEnumerable<CalendarStamp>?` | `null` | ✓ | Emoji stamps |
-| `Holidays` | `IEnumerable<DateOnly>?` | `null` | ✓ | Dates drawn as `CalendarDayKind.Holiday` |
-| `DayLabels` | `IReadOnlyDictionary<DateOnly, string>?` | `null` | ✓ | Small text next to the date number, for example the holiday name |
-| `DayAppearances` | `IReadOnlyDictionary<DateOnly, CalendarDayAppearance>?` | `null` | ✓ | Colors of single days that override the style values |
+| `Stamps` | `IEnumerable<CalendarStamp>?` | `null` | ✓ | Emoji stamps; an `INotifyCollectionChanged` source rebuilds the month on change |
+| `Holidays` | `IEnumerable<DateOnly>?` | `null` | ✓ | Dates drawn as `CalendarDayKind.Holiday`; an `INotifyCollectionChanged` source rebuilds the month on change |
+| `DayLabels` | `IReadOnlyDictionary<DateOnly, string>?` | `null` | ✓ | Small text next to the date number, for example the holiday name; changes inside the dictionary are not watched, so assign a new one |
+| `DayAppearances` | `IReadOnlyDictionary<DateOnly, CalendarDayAppearance>?` | `null` | ✓ | Colors of single days that override the style values; changes inside the dictionary are not watched, so assign a new one |
 | `Month` | `CalendarMonth` | | | Month model built from `DisplayDate` and the data properties |
 | `Today` | `DateOnly?` | `null` | ✓ | Overrides the system date for the today mark and `GoToToday`; while it is `null` the today mark follows the date change of the device |
 | `EffectiveToday` | `DateOnly` | | | `Today` or the system date |
 | `DayAreaBounds` | `Rect` | | | Area of the day cells in DIP, without the header rows and the week number column; `Rect.Zero` before the view has a size |
 | `SlideOffset`, `SlideOpacity` | `double` | | | Horizontal offset in DIP and opacity of the body while the month slides; `0` and `1` when it does not slide, and both raise `PropertyChanged` on every frame of the animation |
 | `FirstDayOfWeek` | `DayOfWeek` | `Monday` | ✓ | First column of the week |
-| `Culture` | `CultureInfo?` | `null` | ✓ | Culture of the header and the weekday names; `null` uses `CultureInfo.CurrentCulture` |
+| `Culture` | `CultureInfo?` | `null` | ✓ | Culture of the header and the weekday names, always with the Gregorian calendar; `null` uses `CultureInfo.CurrentCulture` |
 | `MinDate`, `MaxDate` | `DateOnly?` | `null` | ✓ | Dates outside are disabled and the month navigation stops at their months |
-| `DisabledDates` | `IEnumerable<DateOnly>?` | `null` | ✓ | Dates that cannot be selected or tapped |
+| `DisabledDates` | `IEnumerable<DateOnly>?` | `null` | ✓ | Dates that cannot be selected or tapped; an `INotifyCollectionChanged` source redraws on change |
 | `FixedWeekRows` | `bool` | `true` | ✓ | Always six rows, or the four to six rows the month needs |
 | `OutsideMonthDaysVisible` | `bool` | `true` | ✓ | Draw the days of the neighboring months; when `false` they stay blank and their events and stamps are dropped |
 | `MaxVisibleSlots` | `int` | `0` | ✓ | Event rows per week; `0` is unlimited, hidden events are counted per day and drawn as `+N` |
@@ -29,7 +29,7 @@
 | `HeaderVisible` | `bool` | `true` | ✓ | Row with the title and the navigation buttons; set `false` to use a header of the page |
 | `NavigationButtonsVisible` | `bool` | `true` | ✓ | Previous and next buttons |
 | `TodayButtonVisible` | `bool` | `false` | ✓ | Today button next to the next button. The title stays centered in the header whether or not it is shown, and the button is drawn over the title |
-| `HeaderFormat` | `string?` | `null` | ✓ | Format of the first day of the month for the title: composite when it contains `{` (`{0:yyyy/MM} plan`), otherwise a format string (`yyyy/MM`); `null` uses `YearMonthPattern` of the culture |
+| `HeaderFormat` | `string?` | `null` | ✓ | Format of the first day of the month for the title: composite when it contains `{` (`{0:yyyy/MM} plan`, only `{0}`), otherwise a format string (`yyyy/MM`); `null` uses `YearMonthPattern` of the culture |
 | `HeaderFormatter` | `Func<CalendarMonth, string>?` | `null` | ✓ | Title text from code; used before `HeaderFormat` |
 | `DayPainter` | `Action<SKCanvas, CalendarDayPaintContext>?` | `null` | ✓ | Draws over each day of the month (see below) |
 | `PrevButtonText`, `NextButtonText`, `TodayButtonText` | `string` | `◀`, `▶`, `Today` | ✓ | Button texts |
@@ -80,8 +80,10 @@
 Disabled days and blank days of the neighboring months raise no tap events.  
 With `EventDisplayMode` of `Dots` there are no bars and no `+N`, so every tap of the body is a day tap and `EventTapped` and `OverflowTapped` are never raised; read the events of the day from `CalendarDayEventArgs.Day`.  
 The slide animation and the long press timer need a handler, so they are skipped when the view is not attached.  
-The month is rebuilt at the date change of the device while `Today` is not set and the view is attached, so the today mark moves without a reload; the visible range does not change, so `DisplayDateChanged` is not raised.  
+While `Today` is not set and the view is attached, the date of the device is checked at midnight and at least once a minute and the month is rebuilt when it changed, so the today mark moves without a reload; the visible range does not change, so `DisplayDateChanged` is not raised.  
 The first `DisplayDateChanged` is raised while the page is being attached, which can be inside a navigation; a command that refuses to run during a busy state should allow it there.  
+Property changes, changes of the watched collections and the methods that change the view must run on the UI thread; other threads get `InvalidOperationException`.  
+Invalid values are rejected when they are assigned: a negative `MaxVisibleSlots` or `MaxSelectableDays` with `ArgumentOutOfRangeException`, a `HeaderFormat` that cannot format a date with `FormatException`, and `null` for the colors, the button texts and `SelectedDates` with `ArgumentNullException`.  
 
 ## 🖌 DayPainter
 
@@ -195,6 +197,8 @@ Builds the `CalendarMonth` drawn by the view; the view uses it internally and an
 | `GetDisplayRange(int year, int month)` | `CalendarDateRange` of the rows, including the days of the neighboring months |
 | `Build(int year, int month, DateOnly today, events, stamps, holidays, labels, appearances)` | Builds the month; the data parameters are optional |
 
+`GetDisplayRange` and `Build` throw `ArgumentOutOfRangeException` for a month whose rows pass the first or the last day of `DateOnly`.  
+
 ```csharp
 var builder = new CalendarMonthBuilder { FirstDayOfWeek = DayOfWeek.Sunday, MaxVisibleSlots = 2 };
 var range = builder.GetDisplayRange(2026, 9);
@@ -244,7 +248,8 @@ With `MaxVisibleSlots`, events that do not fit are dropped from the placements a
 | `Title` | `string` | required | Text of the bar |
 | `StartDate`, `EndDate` | `DateOnly` | required | Inclusive range; an end before the start is treated as a single day |
 | `Style` | `CalendarEventStyle` | `Filled` | `Filled` draws a bar with `BackgroundColor`, `Text` draws the text only |
-| `BackgroundColor`, `TextColor` | `Color` | `LightGray`, `White` | Colors |
+| `BackgroundColor` | `Color` | `LightGray` | Color of the bar |
+| `TextColor` | `Color?` | `null` | Color of the text and of the dot of `Text`; `null` draws `Filled` in white and `Text` in `WeekdayTextColor` |
 | `LeadingGlyph` | `string?` | `null` | Drawn before the title, for example an emoji |
 | `StartTime` | `TimeSpan?` | `null` | Drawn before the title as `H:mm` |
 | `Tag` | `object?` | `null` | Application data |
@@ -260,7 +265,7 @@ With `MaxVisibleSlots`, events that do not fit are dropped from the placements a
 | `Position` | `CalendarStampPosition` | `Center` | `Center`, `TopLeft`, `TopCenter`, `TopRight`, `BottomLeft`, `BottomCenter` or `BottomRight` |
 | `FontSize` | `double` | `28` | Size in DIP |
 | `Color` | `Color?` | `null` | Color of the glyph; `null` uses `StampColor` of the style and a color emoji keeps its own colors |
-| `Opacity` | `double` | `1` | Alpha of the glyph |
+| `Opacity` | `double` | `1` | Opacity of the glyph; multiplied with the alpha of the color |
 | `Tag` | `object?` | `null` | Application data |
 
 ### CalendarDayAppearance

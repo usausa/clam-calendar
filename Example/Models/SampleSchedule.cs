@@ -117,7 +117,7 @@ public static class SampleSchedule
 
                 if ((eventStart <= end) && (eventEnd >= start))
                 {
-                    events.Add(new CalendarEvent { Key = $"o{index++:D4}", Title = title, StartDate = eventStart, EndDate = eventEnd, Style = style, BackgroundColor = background, TextColor = text ?? Colors.White });
+                    events.Add(new CalendarEvent { Key = $"o{index++:D4}", Title = title, StartDate = eventStart, EndDate = eventEnd, Style = style, BackgroundColor = background, TextColor = text });
                 }
             }
         }

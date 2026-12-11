@@ -7,39 +7,39 @@ using SkiaSharp;
 // Everything the renderer needs besides the layout: texts, culture, selection callbacks and the month slide animation
 internal sealed class CalendarRenderState
 {
-    public CultureInfo Culture { get; init; } = CultureInfo.CurrentCulture;
+    public CultureInfo Culture { get; set; } = CultureInfo.CurrentCulture;
 
-    public CalendarTextFormat HeaderFormat { get; init; } = CalendarTextFormat.Default;
+    public CalendarTextFormat HeaderFormat { get; set; } = CalendarTextFormat.Default;
 
-    public Func<CalendarMonth, string>? HeaderFormatter { get; init; }
+    public Func<CalendarMonth, string>? HeaderFormatter { get; set; }
 
-    public CalendarWeekdayNameFormat WeekdayNameFormat { get; init; }
+    public CalendarWeekdayNameFormat WeekdayNameFormat { get; set; }
 
-    public string PrevButtonText { get; init; } = "◀";
+    public string PrevButtonText { get; set; } = "◀";
 
-    public string NextButtonText { get; init; } = "▶";
+    public string NextButtonText { get; set; } = "▶";
 
-    public string TodayButtonText { get; init; } = "Today";
+    public string TodayButtonText { get; set; } = "Today";
 
-    public bool CanNavigateBackward { get; init; } = true;
+    public bool CanNavigateBackward { get; set; } = true;
 
-    public bool CanNavigateForward { get; init; } = true;
+    public bool CanNavigateForward { get; set; } = true;
 
-    public bool MonthIndicatorVisible { get; init; }
+    public bool MonthIndicatorVisible { get; set; }
 
-    public bool OutsideMonthDaysVisible { get; init; } = true;
+    public bool OutsideMonthDaysVisible { get; set; } = true;
 
-    public Func<DateOnly, bool>? IsSelected { get; init; }
+    public Func<DateOnly, bool>? IsSelected { get; set; }
 
     // Dates of a selected range, both ends included
-    public Func<DateOnly, bool>? IsInRange { get; init; }
+    public Func<DateOnly, bool>? IsInRange { get; set; }
 
-    public Func<DateOnly, bool>? IsDisabled { get; init; }
+    public Func<DateOnly, bool>? IsDisabled { get; set; }
 
-    public Action<SKCanvas, CalendarDayPaintContext>? DayPainter { get; init; }
+    public Action<SKCanvas, CalendarDayPaintContext>? DayPainter { get; set; }
 
     // Horizontal offset of the body in DIP and its opacity while the month slides in
-    public float SlideOffset { get; init; }
+    public float SlideOffset { get; set; }
 
-    public float SlideOpacity { get; init; } = 1;
+    public float SlideOpacity { get; set; } = 1;
 }

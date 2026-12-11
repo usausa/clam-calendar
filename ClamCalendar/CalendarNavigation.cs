@@ -7,15 +7,31 @@ internal static class CalendarNavigation
 {
     private const int DaysPerWeek = CalendarEventPlacer.DaysPerWeek;
 
+    private static readonly TimeSpan DateCheckInterval = TimeSpan.FromMinutes(1);
+
     public static DateOnly FirstOfMonth(DateOnly date) => new(date.Year, date.Month, 1);
 
     public static int MonthIndex(DateOnly date) => (date.Year * 12) + date.Month;
 
-    // First day of the month that is months away, or null when the calendar cannot represent it
-    public static DateOnly? OffsetMonth(DateOnly date, int months)
+    public static DateOnly FirstShownMonth(DayOfWeek firstDayOfWeek, bool fixedWeekRows) =>
+        CalendarMonthBuilder.FitsCalendar(DateOnly.MinValue, firstDayOfWeek, fixedWeekRows) ? DateOnly.MinValue : new DateOnly(DateOnly.MinValue.Year, 2, 1);
+
+    public static DateOnly LastShownMonth(DayOfWeek firstDayOfWeek, bool fixedWeekRows)
     {
-        var index = MonthIndex(date) - 1 + months;
-        if ((index < MonthIndex(DateOnly.MinValue) - 1) || (index > MonthIndex(DateOnly.MaxValue) - 1))
+        var last = FirstOfMonth(DateOnly.MaxValue);
+        return CalendarMonthBuilder.FitsCalendar(last, firstDayOfWeek, fixedWeekRows) ? last : new DateOnly(DateOnly.MaxValue.Year, 11, 1);
+    }
+
+    public static DateOnly ShownMonth(DateOnly date, DayOfWeek firstDayOfWeek, bool fixedWeekRows) =>
+        ClampMonth(date, FirstShownMonth(firstDayOfWeek, fixedWeekRows), LastShownMonth(firstDayOfWeek, fixedWeekRows));
+
+    // First day of the month that is months away, or null when the calendar cannot represent it
+    public static DateOnly? OffsetMonth(DateOnly date, int months, DayOfWeek firstDayOfWeek, bool fixedWeekRows)
+    {
+        var first = FirstShownMonth(firstDayOfWeek, fixedWeekRows);
+        var last = LastShownMonth(firstDayOfWeek, fixedWeekRows);
+        var index = MonthIndex(ClampMonth(date, first, last)) - 1 + months;
+        if ((index < MonthIndex(first) - 1) || (index > MonthIndex(last) - 1))
         {
             return null;
         }
@@ -54,6 +70,9 @@ internal static class CalendarNavigation
         return (offset / DaysPerWeek, offset % DaysPerWeek);
     }
 
-    public static TimeSpan NextDateChangeDelay(DateTime now) =>
-        (TimeSpan.FromDays(1) - now.TimeOfDay) + TimeSpan.FromSeconds(1);
+    public static TimeSpan NextDateCheckDelay(DateTime now)
+    {
+        var untilTomorrow = (TimeSpan.FromDays(1) - now.TimeOfDay) + TimeSpan.FromSeconds(1);
+        return untilTomorrow < DateCheckInterval ? untilTomorrow : DateCheckInterval;
+    }
 }

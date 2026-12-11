@@ -24,7 +24,18 @@ internal sealed class CalendarTextFormat : IEquatable<CalendarTextFormat>
             return Default;
         }
 
-        return format.Contains('{', StringComparison.Ordinal) ? new CalendarTextFormat(null, CompositeFormat.Parse(format)) : new CalendarTextFormat(format, null);
+        if (!format.Contains('{', StringComparison.Ordinal))
+        {
+            return new CalendarTextFormat(format, null);
+        }
+
+        var composite = CompositeFormat.Parse(format);
+        if (composite.MinimumArgumentCount > 1)
+        {
+            throw new FormatException("The composite format can refer only to the value as {0}.");
+        }
+
+        return new CalendarTextFormat(null, composite);
     }
 
     public string Format<T>(T value, IFormatProvider provider)

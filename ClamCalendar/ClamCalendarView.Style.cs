@@ -27,33 +27,33 @@ public partial class ClamCalendarView
     public static readonly BindableProperty TodayButtonWidthProperty = BindableProperty.Create(nameof(TodayButtonWidth), typeof(double), typeof(ClamCalendarView), 64d, validateValue: static (_, value) => ValidatePositive(value, nameof(TodayButtonWidth)), propertyChanged: OnStyleChanged);
     public static readonly BindableProperty GridLineWidthProperty = BindableProperty.Create(nameof(GridLineWidth), typeof(double), typeof(ClamCalendarView), 0.5d, validateValue: static (_, value) => ValidatePositive(value, nameof(GridLineWidth)), propertyChanged: OnStyleRenderChanged);
     public static readonly BindableProperty WeekNumberWidthProperty = BindableProperty.Create(nameof(WeekNumberWidth), typeof(double), typeof(ClamCalendarView), 24d, validateValue: static (_, value) => ValidatePositive(value, nameof(WeekNumberWidth)), propertyChanged: OnStyleChanged);
-    public static readonly BindableProperty GridLineColorProperty = BindableProperty.Create(nameof(GridLineColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#E0E0E0"), propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty WeekdayTextColorProperty = BindableProperty.Create(nameof(WeekdayTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#1F1F1F"), propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty SaturdayTextColorProperty = BindableProperty.Create(nameof(SaturdayTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#2196F3"), propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty SundayTextColorProperty = BindableProperty.Create(nameof(SundayTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#E53935"), propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty HolidayTextColorProperty = BindableProperty.Create(nameof(HolidayTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#E53935"), propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty OutsideMonthTextColorProperty = BindableProperty.Create(nameof(OutsideMonthTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#BDBDBD"), propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty OutsideMonthBackgroundProperty = BindableProperty.Create(nameof(OutsideMonthBackground), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#F2F2F2"), propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty WeekendBackgroundProperty = BindableProperty.Create(nameof(WeekendBackground), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#FFF1F1"), propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty HolidayBackgroundProperty = BindableProperty.Create(nameof(HolidayBackground), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#FFF1F1"), propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty TodayBackgroundProperty = BindableProperty.Create(nameof(TodayBackground), typeof(Color), typeof(ClamCalendarView), Colors.Black, propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty TodayTextColorProperty = BindableProperty.Create(nameof(TodayTextColor), typeof(Color), typeof(ClamCalendarView), Colors.White, propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty SelectedDayBackgroundProperty = BindableProperty.Create(nameof(SelectedDayBackground), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#1A73E8"), propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty SelectedDayTextColorProperty = BindableProperty.Create(nameof(SelectedDayTextColor), typeof(Color), typeof(ClamCalendarView), Colors.White, propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty RangeBackgroundProperty = BindableProperty.Create(nameof(RangeBackground), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#BDD7F5"), propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty DisabledDayTextColorProperty = BindableProperty.Create(nameof(DisabledDayTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#C0C0C0"), propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty DayLabelTextColorProperty = BindableProperty.Create(nameof(DayLabelTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#757575"), propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty OverflowTextColorProperty = BindableProperty.Create(nameof(OverflowTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#757575"), propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty StampColorProperty = BindableProperty.Create(nameof(StampColor), typeof(Color), typeof(ClamCalendarView), Colors.Black, propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty WeekNumberTextColorProperty = BindableProperty.Create(nameof(WeekNumberTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#757575"), propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty HeaderBackgroundProperty = BindableProperty.Create(nameof(HeaderBackground), typeof(Color), typeof(ClamCalendarView), Colors.White, propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty HeaderTextColorProperty = BindableProperty.Create(nameof(HeaderTextColor), typeof(Color), typeof(ClamCalendarView), Colors.Black, propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty NavigationButtonColorProperty = BindableProperty.Create(nameof(NavigationButtonColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#333333"), propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty WeekdayHeaderBackgroundProperty = BindableProperty.Create(nameof(WeekdayHeaderBackground), typeof(Color), typeof(ClamCalendarView), Colors.White, propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty WeekdayHeaderTextColorProperty = BindableProperty.Create(nameof(WeekdayHeaderTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#333333"), propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty SaturdayHeaderTextColorProperty = BindableProperty.Create(nameof(SaturdayHeaderTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#2196F3"), propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty SundayHeaderTextColorProperty = BindableProperty.Create(nameof(SundayHeaderTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#E53935"), propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty MonthIndicatorColorProperty = BindableProperty.Create(nameof(MonthIndicatorColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#10000000"), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty GridLineColorProperty = BindableProperty.Create(nameof(GridLineColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#E0E0E0"), validateValue: static (_, value) => ValidateNotNull(value, nameof(GridLineColor)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty WeekdayTextColorProperty = BindableProperty.Create(nameof(WeekdayTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#1F1F1F"), validateValue: static (_, value) => ValidateNotNull(value, nameof(WeekdayTextColor)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty SaturdayTextColorProperty = BindableProperty.Create(nameof(SaturdayTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#2196F3"), validateValue: static (_, value) => ValidateNotNull(value, nameof(SaturdayTextColor)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty SundayTextColorProperty = BindableProperty.Create(nameof(SundayTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#E53935"), validateValue: static (_, value) => ValidateNotNull(value, nameof(SundayTextColor)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty HolidayTextColorProperty = BindableProperty.Create(nameof(HolidayTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#E53935"), validateValue: static (_, value) => ValidateNotNull(value, nameof(HolidayTextColor)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty OutsideMonthTextColorProperty = BindableProperty.Create(nameof(OutsideMonthTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#BDBDBD"), validateValue: static (_, value) => ValidateNotNull(value, nameof(OutsideMonthTextColor)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty OutsideMonthBackgroundProperty = BindableProperty.Create(nameof(OutsideMonthBackground), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#F2F2F2"), validateValue: static (_, value) => ValidateNotNull(value, nameof(OutsideMonthBackground)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty WeekendBackgroundProperty = BindableProperty.Create(nameof(WeekendBackground), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#FFF1F1"), validateValue: static (_, value) => ValidateNotNull(value, nameof(WeekendBackground)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty HolidayBackgroundProperty = BindableProperty.Create(nameof(HolidayBackground), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#FFF1F1"), validateValue: static (_, value) => ValidateNotNull(value, nameof(HolidayBackground)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty TodayBackgroundProperty = BindableProperty.Create(nameof(TodayBackground), typeof(Color), typeof(ClamCalendarView), Colors.Black, validateValue: static (_, value) => ValidateNotNull(value, nameof(TodayBackground)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty TodayTextColorProperty = BindableProperty.Create(nameof(TodayTextColor), typeof(Color), typeof(ClamCalendarView), Colors.White, validateValue: static (_, value) => ValidateNotNull(value, nameof(TodayTextColor)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty SelectedDayBackgroundProperty = BindableProperty.Create(nameof(SelectedDayBackground), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#1A73E8"), validateValue: static (_, value) => ValidateNotNull(value, nameof(SelectedDayBackground)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty SelectedDayTextColorProperty = BindableProperty.Create(nameof(SelectedDayTextColor), typeof(Color), typeof(ClamCalendarView), Colors.White, validateValue: static (_, value) => ValidateNotNull(value, nameof(SelectedDayTextColor)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty RangeBackgroundProperty = BindableProperty.Create(nameof(RangeBackground), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#BDD7F5"), validateValue: static (_, value) => ValidateNotNull(value, nameof(RangeBackground)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty DisabledDayTextColorProperty = BindableProperty.Create(nameof(DisabledDayTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#C0C0C0"), validateValue: static (_, value) => ValidateNotNull(value, nameof(DisabledDayTextColor)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty DayLabelTextColorProperty = BindableProperty.Create(nameof(DayLabelTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#757575"), validateValue: static (_, value) => ValidateNotNull(value, nameof(DayLabelTextColor)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty OverflowTextColorProperty = BindableProperty.Create(nameof(OverflowTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#757575"), validateValue: static (_, value) => ValidateNotNull(value, nameof(OverflowTextColor)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty StampColorProperty = BindableProperty.Create(nameof(StampColor), typeof(Color), typeof(ClamCalendarView), Colors.Black, validateValue: static (_, value) => ValidateNotNull(value, nameof(StampColor)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty WeekNumberTextColorProperty = BindableProperty.Create(nameof(WeekNumberTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#757575"), validateValue: static (_, value) => ValidateNotNull(value, nameof(WeekNumberTextColor)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty HeaderBackgroundProperty = BindableProperty.Create(nameof(HeaderBackground), typeof(Color), typeof(ClamCalendarView), Colors.White, validateValue: static (_, value) => ValidateNotNull(value, nameof(HeaderBackground)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty HeaderTextColorProperty = BindableProperty.Create(nameof(HeaderTextColor), typeof(Color), typeof(ClamCalendarView), Colors.Black, validateValue: static (_, value) => ValidateNotNull(value, nameof(HeaderTextColor)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty NavigationButtonColorProperty = BindableProperty.Create(nameof(NavigationButtonColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#333333"), validateValue: static (_, value) => ValidateNotNull(value, nameof(NavigationButtonColor)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty WeekdayHeaderBackgroundProperty = BindableProperty.Create(nameof(WeekdayHeaderBackground), typeof(Color), typeof(ClamCalendarView), Colors.White, validateValue: static (_, value) => ValidateNotNull(value, nameof(WeekdayHeaderBackground)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty WeekdayHeaderTextColorProperty = BindableProperty.Create(nameof(WeekdayHeaderTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#333333"), validateValue: static (_, value) => ValidateNotNull(value, nameof(WeekdayHeaderTextColor)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty SaturdayHeaderTextColorProperty = BindableProperty.Create(nameof(SaturdayHeaderTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#2196F3"), validateValue: static (_, value) => ValidateNotNull(value, nameof(SaturdayHeaderTextColor)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty SundayHeaderTextColorProperty = BindableProperty.Create(nameof(SundayHeaderTextColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#E53935"), validateValue: static (_, value) => ValidateNotNull(value, nameof(SundayHeaderTextColor)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty MonthIndicatorColorProperty = BindableProperty.Create(nameof(MonthIndicatorColor), typeof(Color), typeof(ClamCalendarView), Color.FromArgb("#10000000"), validateValue: static (_, value) => ValidateNotNull(value, nameof(MonthIndicatorColor)), propertyChanged: OnStyleRenderChanged);
     public static readonly BindableProperty TodayMarkStyleProperty = BindableProperty.Create(nameof(TodayMarkStyle), typeof(CalendarMarkStyle), typeof(ClamCalendarView), CalendarMarkStyle.Fill, propertyChanged: OnStyleRenderChanged);
     public static readonly BindableProperty SelectedMarkStyleProperty = BindableProperty.Create(nameof(SelectedMarkStyle), typeof(CalendarMarkStyle), typeof(ClamCalendarView), CalendarMarkStyle.Fill, propertyChanged: OnStyleRenderChanged);
     public static readonly BindableProperty TodayMarkOnSelectedProperty = BindableProperty.Create(nameof(TodayMarkOnSelected), typeof(bool), typeof(ClamCalendarView), false, propertyChanged: OnStyleRenderChanged);
@@ -431,7 +431,7 @@ public partial class ClamCalendarView
 
     internal static void OnStyleFontChanged(BindableObject bindable, object oldValue, object newValue)
     {
-        var view = (ClamCalendarView)bindable;
+        var view = ChangedView(bindable);
         view.EffectiveStyle = null!;
         view.renderer?.Dispose();
         view.renderer = null;
@@ -441,7 +441,7 @@ public partial class ClamCalendarView
 
     internal static void OnStyleChanged(BindableObject bindable, object oldValue, object newValue)
     {
-        var view = (ClamCalendarView)bindable;
+        var view = ChangedView(bindable);
         view.RefreshStyle();
         view.CancelInput();
         view.InvalidateLayout();
@@ -449,7 +449,7 @@ public partial class ClamCalendarView
 
     internal static void OnStyleRenderChanged(BindableObject bindable, object oldValue, object newValue)
     {
-        var view = (ClamCalendarView)bindable;
+        var view = ChangedView(bindable);
         view.RefreshStyle();
         view.InvalidateSurface();
     }
@@ -462,6 +462,9 @@ public partial class ClamCalendarView
 
     private static bool ValidateCount(object? value, string name) =>
         (value is not int count) || (count >= 0) ? true : throw new ArgumentOutOfRangeException(name, value, "The value must be zero or more.");
+
+    private static bool ValidateNotNull(object? value, string name) =>
+        value is not null ? true : throw new ArgumentNullException(name);
 
     private void RefreshStyle()
     {

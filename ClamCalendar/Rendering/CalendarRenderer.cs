@@ -17,12 +17,15 @@ internal sealed class CalendarRenderer : IDisposable
     private readonly FontResolver fonts;
     private readonly SKPaint paint = new() { IsAntialias = true };
     private readonly SKPaint fillPaint = new() { IsAntialias = false };
-    private readonly Dictionary<(DayOfWeek DayOfWeek, CultureInfo Culture, CalendarWeekdayNameFormat Format), string> weekdayNames = [];
+    private readonly SKPaint layerPaint = new();
+    private readonly SKRoundRect roundRect = new();
+    private readonly Dictionary<(DayOfWeek DayOfWeek, CalendarWeekdayNameFormat Format), string> weekdayNames = [];
     private readonly ConditionalWeakTable<CalendarEvent, string> eventTexts = [];
     private readonly Dictionary<int, string> overflowTexts = [];
     private readonly Dictionary<int, string> weekNumberTexts = [];
     private (int Year, int Month, CultureInfo? Culture, CalendarTextFormat? Format, Func<CalendarMonth, string>? Formatter) titleKey;
     private string title = String.Empty;
+    private CultureInfo weekdayCulture = CultureInfo.InvariantCulture;
 
     public int Measurements => fonts.Measurements;
 
@@ -38,6 +41,8 @@ internal sealed class CalendarRenderer : IDisposable
     {
         paint.Dispose();
         fillPaint.Dispose();
+        layerPaint.Dispose();
+        roundRect.Dispose();
         fonts.Dispose();
     }
 
@@ -188,7 +193,6 @@ internal sealed class CalendarRenderer : IDisposable
         var layered = state.SlideOpacity < 1;
         if (layered)
         {
-            using var layerPaint = new SKPaint();
             layerPaint.Color = SKColors.Black.WithOpacity(state.SlideOpacity);
             canvas.SaveLayer(layerPaint);
         }
@@ -463,8 +467,9 @@ internal sealed class CalendarRenderer : IDisposable
                 CalendarStampPosition.BottomLeft or CalendarStampPosition.BottomCenter or CalendarStampPosition.BottomRight => metrics.GetBottomBaseline((float)(cell.Bottom - edge)),
                 _ => metrics.GetCenterBaseline((float)cell.CenterY)
             };
+            var color = (stamp.Color ?? style.StampColor).ToSKColor();
             paint.Style = SKPaintStyle.Fill;
-            paint.Color = (stamp.Color ?? style.StampColor).ToSKColor().WithOpacity((float)stamp.Opacity);
+            paint.Color = color.WithOpacity((color.Alpha / 255f) * (float)stamp.Opacity);
             canvas.Save();
             canvas.ClipRect(ToSkRect(cell));
             canvas.DrawText(text, (float)x, baseline, textAlign, paint);
@@ -474,7 +479,7 @@ internal sealed class CalendarRenderer : IDisposable
 
     private void RenderEvents(SKCanvas canvas, CalendarLayout layout, CalendarWeek week, int weekIndex, CalendarRect weekBounds)
     {
-        if ((week.Placements.Count == 0) && !week.Days.Any(static x => x.HiddenEventCount > 0))
+        if ((week.Placements.Count == 0) && !HasHiddenEvents(week))
         {
             return;
         }
@@ -513,7 +518,7 @@ internal sealed class CalendarRenderer : IDisposable
             for (var i = 0; i < count; i++)
             {
                 var calendarEvent = day.Events[i];
-                paint.Color = (calendarEvent.Style == CalendarEventStyle.Text ? calendarEvent.TextColor : calendarEvent.BackgroundColor).ToSKColor();
+                paint.Color = (calendarEvent.Style == CalendarEventStyle.Text ? GetEventTextColor(calendarEvent) : calendarEvent.BackgroundColor).ToSKColor();
                 canvas.DrawCircle(left + (i * step), y, size / 2, paint);
             }
         }
@@ -539,13 +544,12 @@ internal sealed class CalendarRenderer : IDisposable
                 var right = (float)(placement.ContinuesToNextWeek ? 0 : style.EventCornerRadius);
                 var marginLeft = placement.ContinuesFromPreviousWeek ? 0 : 1;
                 var marginRight = placement.ContinuesToNextWeek ? 0 : 1;
-                using var roundRect = new SKRoundRect();
                 roundRect.SetRectRadii(new SKRect((float)rect.X + marginLeft, (float)rect.Y, (float)rect.Right - marginRight, (float)rect.Bottom), [new SKPoint(left, left), new SKPoint(right, right), new SKPoint(right, right), new SKPoint(left, left)]);
                 fillPaint.Color = calendarEvent.BackgroundColor.ToSKColor();
                 canvas.DrawRoundRect(roundRect, fillPaint);
             }
 
-            DrawText(canvas, rect, eventTexts.GetValue(calendarEvent, FormatEventText), TextAlignment.Start, style.EventFontSize, false, calendarEvent.TextColor, style.EventPadding);
+            DrawText(canvas, rect, eventTexts.GetValue(calendarEvent, FormatEventText), TextAlignment.Start, style.EventFontSize, false, GetEventTextColor(calendarEvent), style.EventPadding);
         }
 
         for (var column = 0; column < CalendarLayout.DaysPerWeek; column++)
@@ -557,6 +561,23 @@ internal sealed class CalendarRenderer : IDisposable
             }
         }
     }
+
+    private static bool HasHiddenEvents(CalendarWeek week)
+    {
+        var days = week.Days;
+        for (var column = 0; column < CalendarLayout.DaysPerWeek; column++)
+        {
+            if (days[column].HiddenEventCount > 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private Color GetEventTextColor(CalendarEvent calendarEvent) =>
+        calendarEvent.TextColor ?? (calendarEvent.Style == CalendarEventStyle.Text ? style.WeekdayTextColor : Colors.White);
 
     private Color GetDateTextColor(CalendarDay day)
     {
@@ -588,7 +609,13 @@ internal sealed class CalendarRenderer : IDisposable
 
     private string GetWeekdayName(DayOfWeek dayOfWeek, CultureInfo culture, CalendarWeekdayNameFormat format)
     {
-        var key = (dayOfWeek, culture, format);
+        if (!ReferenceEquals(culture, weekdayCulture))
+        {
+            weekdayNames.Clear();
+            weekdayCulture = culture;
+        }
+
+        var key = (dayOfWeek, format);
         if (!weekdayNames.TryGetValue(key, out var name))
         {
             name = FormatWeekdayName(dayOfWeek, culture, format);

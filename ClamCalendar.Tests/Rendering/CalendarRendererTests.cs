@@ -44,7 +44,7 @@ public sealed class CalendarRendererTests
         view.HeaderFormatter = formatter;
 
         // Assert
-        Assert.Same(formatter, view.CreateRenderState().HeaderFormatter);
+        Assert.Same(formatter, view.PrepareRenderState().HeaderFormatter);
     }
 
     [Fact]
@@ -55,15 +55,73 @@ public sealed class CalendarRendererTests
         view.HeaderFormat = "yyyy/MM";
 
         // Act
-        var first = view.CreateRenderState().HeaderFormat;
-        var second = view.CreateRenderState().HeaderFormat;
+        var first = view.PrepareRenderState().HeaderFormat;
+        var second = view.PrepareRenderState().HeaderFormat;
         view.HeaderFormat = "{0:yyyy/MM} plan";
-        var changed = view.CreateRenderState().HeaderFormat;
+        var changed = view.PrepareRenderState().HeaderFormat;
 
         // Assert
         Assert.Same(first, second);
         Assert.NotSame(first, changed);
         Assert.Equal("2026/09 plan", changed.Format(new DateTime(2026, 9, 1), CultureInfo.InvariantCulture));
+    }
+
+    [Theory]
+    [InlineData("{0:yyyy")]
+    [InlineData("{1}")]
+    [InlineData("{0:q}")]
+    [InlineData("q")]
+    public void InvalidHeaderFormatsAreRejectedWhenAssigned(string format)
+    {
+        // Arrange
+        using var view = new ClamCalendarView();
+        view.HeaderFormat = "yyyy/MM";
+
+        // Act & Assert
+        Assert.Throws<FormatException>(() => view.HeaderFormat = format);
+        Assert.Equal("yyyy/MM", view.HeaderFormat);
+        Assert.Equal("2026/09", view.PrepareRenderState().HeaderFormat.Format(new DateTime(2026, 9, 1), CultureInfo.InvariantCulture));
+    }
+
+    [Theory]
+    [InlineData("fa-IR", 2026, 9)]
+    [InlineData("th-TH", 2026, 9)]
+    [InlineData("ar-SA", 2078, 1)]
+    public void TitleUsesTheGregorianCalendarOfTheCulture(string name, int year, int month)
+    {
+        // Arrange
+        using var view = new ClamCalendarView();
+        view.Culture = CultureInfo.GetCultureInfo(name);
+        view.DisplayDate = new DateOnly(year, month, 1);
+
+        // Act
+        var culture = view.PrepareRenderState().Culture;
+        var title = CalendarRenderer.FormatTitle(view.Month, culture, CalendarTextFormat.Default);
+        var formatted = CalendarRenderer.FormatTitle(view.Month, culture, CalendarTextFormat.Parse("{0:yyyy-MM}"));
+
+        // Assert
+        Assert.IsType<GregorianCalendar>(culture.DateTimeFormat.Calendar);
+        Assert.Equal(name, culture.Name);
+        Assert.Contains(year.ToString(CultureInfo.InvariantCulture), title, StringComparison.Ordinal);
+        Assert.Equal($"{year:D4}-{month:D2}", formatted);
+        Assert.Same(culture, view.PrepareRenderState().Culture);
+    }
+
+    [Fact]
+    public void GregorianCulturesAreUsedAsTheyAre()
+    {
+        // Arrange
+        using var view = new ClamCalendarView();
+        var japanese = CultureInfo.GetCultureInfo("ja-JP");
+        var thai = CultureInfo.GetCultureInfo("th-TH");
+
+        // Act & Assert
+        view.Culture = japanese;
+        Assert.Same(japanese, view.PrepareRenderState().Culture);
+        view.Culture = thai;
+        Assert.NotSame(thai, view.PrepareRenderState().Culture);
+        view.Culture = japanese;
+        Assert.Same(japanese, view.PrepareRenderState().Culture);
     }
 
     [Fact]
@@ -200,6 +258,30 @@ public sealed class CalendarRendererTests
         // Assert
         Assert.True(ContainsPixel(bitmap, layout.GetCellBounds(1, 0), ToSkColor(Colors.Blue)));
         Assert.True(ContainsPixel(bitmap, layout.GetCellBounds(1, 1), ToSkColor(Colors.Red)));
+    }
+
+    [Fact]
+    public void StampOpacityMultipliesTheAlphaOfTheColor()
+    {
+        // Arrange
+        var style = new CalendarStyle();
+        var color = Color.FromRgba(255, 0, 0, 128);
+        var stamps = new[]
+        {
+            new CalendarStamp { Date = new DateOnly(2026, 9, 8), Glyph = "■", Color = color },
+            new CalendarStamp { Date = new DateOnly(2026, 9, 9), Glyph = "■", Color = color, Opacity = 0.5 }
+        };
+        var month = new CalendarMonthBuilder().Build(2026, 9, Today, stamps: stamps);
+        var layout = new CalendarLayout(month, style, Width, Height);
+
+        // Act
+        using var bitmap = Render(month, style, new CalendarRenderState(), Width, Height);
+
+        // Assert
+        Assert.True(ContainsPixelNear(bitmap, layout.GetCellBounds(1, 1), new SKColor(255, 127, 127)));
+        Assert.False(ContainsPixelNear(bitmap, layout.GetCellBounds(1, 1), SKColors.Red));
+        Assert.True(ContainsPixelNear(bitmap, layout.GetCellBounds(1, 2), new SKColor(255, 191, 191)));
+        Assert.False(ContainsPixelNear(bitmap, layout.GetCellBounds(1, 2), new SKColor(255, 127, 127)));
     }
 
     [Fact]
@@ -347,6 +429,60 @@ public sealed class CalendarRendererTests
         Assert.False(ContainsPixel(bitmap, cell, ToSkColor(Colors.Magenta)));
     }
 
+    [Fact]
+    public void EventsWithoutATextColorUseTheWeekdayTextColorOrWhite()
+    {
+        // Arrange
+        const int height = 620;
+        var date = new DateOnly(2026, 9, 10);
+        var events = new[]
+        {
+            new CalendarEvent { Title = "■■■■", StartDate = date, EndDate = date, Style = CalendarEventStyle.Text },
+            new CalendarEvent { Title = "■■■■", StartDate = date.AddDays(1), EndDate = date.AddDays(1), BackgroundColor = Colors.Blue }
+        };
+        var month = new CalendarMonthBuilder().Build(2026, 9, Today, events);
+        var bars = new CalendarStyle { WeekdayTextColor = Colors.Magenta, EventFontSize = 14 };
+        var dots = bars with { EventDisplayMode = CalendarEventDisplayMode.Dots, EventDotSize = 10 };
+        var barLayout = new CalendarLayout(month, bars, Width, height);
+        var dotLayout = new CalendarLayout(month, dots, Width, height);
+        var week = month.Weeks[1];
+
+        // Act
+        using var barBitmap = Render(month, bars, new CalendarRenderState(), Width, height);
+        using var dotBitmap = Render(month, dots, new CalendarRenderState(), Width, height);
+
+        // Assert
+        var text = barLayout.GetEventBounds(1, week.Placements.First(static x => x.Event.Style == CalendarEventStyle.Text));
+        var filled = barLayout.GetEventBounds(1, week.Placements.First(static x => x.Event.Style == CalendarEventStyle.Filled));
+        Assert.True(ContainsPixel(barBitmap, text, ToSkColor(Colors.Magenta)));
+        Assert.True(ContainsPixel(barBitmap, new CalendarRect(filled.X + 5, filled.Y + 2, filled.Width - 10, filled.Height - 4), ToSkColor(Colors.White)));
+        Assert.True(ContainsPixel(dotBitmap, dotLayout.GetSlotBounds(1, 0, 3, 1), ToSkColor(Colors.Magenta)));
+    }
+
+    [Fact]
+    public void SlidingFrameWithBarsAllocatesNothing()
+    {
+        // Arrange
+        var style = new CalendarStyle();
+        var date = new DateOnly(2026, 9, 7);
+        var events = Enumerable.Range(0, 10).Select(i => new CalendarEvent { Title = "e", StartDate = date.AddDays(i), EndDate = date.AddDays(i + 1), BackgroundColor = Colors.Blue }).ToArray();
+        var month = new CalendarMonthBuilder { MaxVisibleSlots = 2 }.Build(2026, 9, Today, events);
+        var layout = new CalendarLayout(month, style, Width, Height);
+        var state = new CalendarRenderState { SlideOffset = 12, SlideOpacity = 0.7f };
+        using var renderer = new CalendarRenderer(style);
+        using var surface = SKSurface.Create(new SKImageInfo(Width, Height));
+        renderer.Render(surface.Canvas, layout, state);
+        renderer.Render(surface.Canvas, layout, state);
+
+        // Act
+        var started = GC.GetAllocatedBytesForCurrentThread();
+        renderer.Render(surface.Canvas, layout, state);
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - started;
+
+        // Assert
+        Assert.Equal(0, allocated);
+    }
+
     private static SKBitmap Render(CalendarMonth month, CalendarStyle style, CalendarRenderState state, int width, int height)
     {
         var layout = new CalendarLayout(month, style, width, height);
@@ -364,6 +500,23 @@ public sealed class CalendarRendererTests
             for (var x = (int)rect.X; x < (int)rect.Right; x++)
             {
                 if (bitmap.GetPixel(x, y) == color)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static bool ContainsPixelNear(SKBitmap bitmap, CalendarRect rect, SKColor color)
+    {
+        for (var y = (int)rect.Y; y < (int)rect.Bottom; y++)
+        {
+            for (var x = (int)rect.X; x < (int)rect.Right; x++)
+            {
+                var pixel = bitmap.GetPixel(x, y);
+                if ((Math.Abs(pixel.Red - color.Red) <= 3) && (Math.Abs(pixel.Green - color.Green) <= 3) && (Math.Abs(pixel.Blue - color.Blue) <= 3))
                 {
                     return true;
                 }

@@ -30,8 +30,14 @@ public sealed class CalendarMonthBuilder
     public CalendarDateRange GetDisplayRange(int year, int month)
     {
         var first = new DateOnly(year, month, 1);
-        var start = AlignToWeekStart(first);
-        return new CalendarDateRange(start, start.AddDays((GetWeekCount(start, first) * DaysPerWeek) - 1));
+        var start = first.AddDays(-GetWeekOffset(first, FirstDayOfWeek));
+        return new CalendarDateRange(start, start.AddDays((GetWeekCount(first, FirstDayOfWeek, FixedWeekRows) * DaysPerWeek) - 1));
+    }
+
+    internal static bool FitsCalendar(DateOnly first, DayOfWeek firstDayOfWeek, bool fixedWeekRows)
+    {
+        var start = first.DayNumber - GetWeekOffset(first, firstDayOfWeek);
+        return (start >= 0) && ((start + (GetWeekCount(first, firstDayOfWeek, fixedWeekRows) * DaysPerWeek) - 1) <= DateOnly.MaxValue.DayNumber);
     }
 
     public CalendarMonth Build(int year, int month, DateOnly today, IEnumerable<CalendarEvent>? events = null, IEnumerable<CalendarStamp>? stamps = null, IEnumerable<DateOnly>? holidays = null, IReadOnlyDictionary<DateOnly, string>? labels = null, IReadOnlyDictionary<DateOnly, CalendarDayAppearance>? appearances = null)
@@ -88,20 +94,17 @@ public sealed class CalendarMonthBuilder
         };
     }
 
-    private DateOnly AlignToWeekStart(DateOnly date)
-    {
-        var diff = ((int)date.DayOfWeek - (int)FirstDayOfWeek + DaysPerWeek) % DaysPerWeek;
-        return date.AddDays(-diff);
-    }
+    private static int GetWeekOffset(DateOnly date, DayOfWeek firstDayOfWeek) =>
+        ((int)date.DayOfWeek - (int)firstDayOfWeek + DaysPerWeek) % DaysPerWeek;
 
-    private int GetWeekCount(DateOnly start, DateOnly first)
+    private static int GetWeekCount(DateOnly first, DayOfWeek firstDayOfWeek, bool fixedWeekRows)
     {
-        if (FixedWeekRows)
+        if (fixedWeekRows)
         {
             return FixedWeekCount;
         }
 
-        var days = (first.DayNumber - start.DayNumber) + DateTime.DaysInMonth(first.Year, first.Month);
+        var days = GetWeekOffset(first, firstDayOfWeek) + DateTime.DaysInMonth(first.Year, first.Month);
         return (days + DaysPerWeek - 1) / DaysPerWeek;
     }
 

@@ -25,16 +25,16 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
     public static readonly BindableProperty CultureProperty = BindableProperty.Create(nameof(Culture), typeof(CultureInfo), typeof(ClamCalendarView), propertyChanged: OnRenderInputChanged);
     public static readonly BindableProperty FixedWeekRowsProperty = BindableProperty.Create(nameof(FixedWeekRows), typeof(bool), typeof(ClamCalendarView), true, propertyChanged: OnMonthInputChanged);
     public static readonly BindableProperty OutsideMonthDaysVisibleProperty = BindableProperty.Create(nameof(OutsideMonthDaysVisible), typeof(bool), typeof(ClamCalendarView), true, propertyChanged: OnMonthInputChanged);
-    public static readonly BindableProperty MaxVisibleSlotsProperty = BindableProperty.Create(nameof(MaxVisibleSlots), typeof(int), typeof(ClamCalendarView), 0, validateValue: static (_, value) => (int)value >= 0, propertyChanged: OnMonthInputChanged);
+    public static readonly BindableProperty MaxVisibleSlotsProperty = BindableProperty.Create(nameof(MaxVisibleSlots), typeof(int), typeof(ClamCalendarView), 0, validateValue: static (_, value) => ValidateCount(value, nameof(MaxVisibleSlots)), propertyChanged: OnMonthInputChanged);
     public static readonly BindableProperty HeaderVisibleProperty = BindableProperty.Create(nameof(HeaderVisible), typeof(bool), typeof(ClamCalendarView), true, propertyChanged: OnLayoutInputChanged);
     public static readonly BindableProperty NavigationButtonsVisibleProperty = BindableProperty.Create(nameof(NavigationButtonsVisible), typeof(bool), typeof(ClamCalendarView), true, propertyChanged: OnLayoutInputChanged);
     public static readonly BindableProperty TodayButtonVisibleProperty = BindableProperty.Create(nameof(TodayButtonVisible), typeof(bool), typeof(ClamCalendarView), false, propertyChanged: OnLayoutInputChanged);
-    public static readonly BindableProperty HeaderFormatProperty = BindableProperty.Create(nameof(HeaderFormat), typeof(string), typeof(ClamCalendarView), propertyChanged: OnHeaderFormatChanged);
+    public static readonly BindableProperty HeaderFormatProperty = BindableProperty.Create(nameof(HeaderFormat), typeof(string), typeof(ClamCalendarView), validateValue: static (_, value) => ValidateHeaderFormat(value), propertyChanged: OnHeaderFormatChanged);
     public static readonly BindableProperty HeaderFormatterProperty = BindableProperty.Create(nameof(HeaderFormatter), typeof(Func<CalendarMonth, string>), typeof(ClamCalendarView), propertyChanged: OnRenderInputChanged);
     public static readonly BindableProperty DayPainterProperty = BindableProperty.Create(nameof(DayPainter), typeof(Action<SKCanvas, CalendarDayPaintContext>), typeof(ClamCalendarView), propertyChanged: OnRenderInputChanged);
-    public static readonly BindableProperty PrevButtonTextProperty = BindableProperty.Create(nameof(PrevButtonText), typeof(string), typeof(ClamCalendarView), "◀", propertyChanged: OnRenderInputChanged);
-    public static readonly BindableProperty NextButtonTextProperty = BindableProperty.Create(nameof(NextButtonText), typeof(string), typeof(ClamCalendarView), "▶", propertyChanged: OnRenderInputChanged);
-    public static readonly BindableProperty TodayButtonTextProperty = BindableProperty.Create(nameof(TodayButtonText), typeof(string), typeof(ClamCalendarView), "Today", propertyChanged: OnRenderInputChanged);
+    public static readonly BindableProperty PrevButtonTextProperty = BindableProperty.Create(nameof(PrevButtonText), typeof(string), typeof(ClamCalendarView), "◀", validateValue: static (_, value) => ValidateNotNull(value, nameof(PrevButtonText)), propertyChanged: OnRenderInputChanged);
+    public static readonly BindableProperty NextButtonTextProperty = BindableProperty.Create(nameof(NextButtonText), typeof(string), typeof(ClamCalendarView), "▶", validateValue: static (_, value) => ValidateNotNull(value, nameof(NextButtonText)), propertyChanged: OnRenderInputChanged);
+    public static readonly BindableProperty TodayButtonTextProperty = BindableProperty.Create(nameof(TodayButtonText), typeof(string), typeof(ClamCalendarView), "Today", validateValue: static (_, value) => ValidateNotNull(value, nameof(TodayButtonText)), propertyChanged: OnRenderInputChanged);
     public static readonly BindableProperty WeekdayHeaderVisibleProperty = BindableProperty.Create(nameof(WeekdayHeaderVisible), typeof(bool), typeof(ClamCalendarView), true, propertyChanged: OnLayoutInputChanged);
     public static readonly BindableProperty WeekdayNameFormatProperty = BindableProperty.Create(nameof(WeekdayNameFormat), typeof(CalendarWeekdayNameFormat), typeof(ClamCalendarView), CalendarWeekdayNameFormat.Initial, propertyChanged: OnRenderInputChanged);
     public static readonly BindableProperty MonthIndicatorVisibleProperty = BindableProperty.Create(nameof(MonthIndicatorVisible), typeof(bool), typeof(ClamCalendarView), false, propertyChanged: OnRenderInputChanged);
@@ -46,8 +46,11 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
     private readonly Func<DateOnly, bool> isDateSelected;
     private readonly Func<DateOnly, bool> isDateInSelectedRange;
     private readonly Func<DateOnly, bool> isDateDisabled;
+    private readonly CalendarRenderState renderState = new();
     private CalendarRenderer? renderer;
-    private CalendarTextFormat? headerFormat;
+    private CalendarTextFormat headerFormat = CalendarTextFormat.Default;
+    private CultureInfo cultureSource = CultureInfo.InvariantCulture;
+    private CultureInfo formatCulture = CultureInfo.InvariantCulture;
     private CalendarLayout? currentLayout;
     private ICalendarPlatformBridge? platform;
     private IDispatcherTimer? dateTimer;
@@ -208,13 +211,13 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
 
     public ClamCalendarView()
     {
-        eventsWatcher = new CalendarCollectionWatcher(RebuildMonth);
-        stampsWatcher = new CalendarCollectionWatcher(RebuildMonth);
-        holidaysWatcher = new CalendarCollectionWatcher(RebuildMonth);
+        eventsWatcher = new CalendarCollectionWatcher(OnDataCollectionChanged);
+        stampsWatcher = new CalendarCollectionWatcher(OnDataCollectionChanged);
+        holidaysWatcher = new CalendarCollectionWatcher(OnDataCollectionChanged);
         isDateSelected = IsDateSelected;
         isDateInSelectedRange = IsDateInSelectedRange;
         isDateDisabled = IsDateDisabled;
-        disabledDatesWatcher = new CalendarCollectionWatcher(UpdateDisabledDates);
+        disabledDatesWatcher = new CalendarCollectionWatcher(OnDisabledDatesCollectionChanged);
         selectedDatesWatcher = new CalendarCollectionWatcher(OnSelectedDatesCollectionChanged);
         selectedDatesWatcher.Watch(SelectedDates);
         EnableTouchEvents = true;
@@ -319,10 +322,29 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
 
         if (propertyName is nameof(BackgroundColor))
         {
+            RequireUiThread();
             RefreshStyle();
             InvalidateSurface();
         }
     }
+
+    private static ClamCalendarView ChangedView(BindableObject bindable)
+    {
+        var view = (ClamCalendarView)bindable;
+        view.RequireUiThread();
+        return view;
+    }
+
+    private void RequireUiThread()
+    {
+        if (!disposed && (FindDispatcher() is { IsDispatchRequired: true }))
+        {
+            throw new InvalidOperationException("Calendar changes must run on the UI thread.");
+        }
+    }
+
+    private IDispatcher? FindDispatcher() =>
+        (Handler is null) && (Application.Current is null) && (Microsoft.Maui.Dispatching.Dispatcher.GetForCurrentThread() is null) ? null : Dispatcher;
 
     //--------------------------------------------------------------------------------
     // Render
@@ -344,7 +366,7 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
         try
         {
             canvas.Scale((float)(e.Info.Width / Width), (float)(e.Info.Height / Height));
-            currentRenderer.Render(canvas, layout, CreateRenderState());
+            currentRenderer.Render(canvas, layout, PrepareRenderState());
         }
         finally
         {
@@ -355,26 +377,40 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
         FrameRendered?.Invoke(this, new CalendarFrameEventArgs(Stopwatch.GetElapsedTime(started).TotalMilliseconds, layout.WeekCount * CalendarLayout.DaysPerWeek, currentRenderer.Measurements - measurements, slideDirection != 0));
     }
 
-    internal CalendarRenderState CreateRenderState() => new()
+    internal CalendarRenderState PrepareRenderState()
     {
-        Culture = Culture ?? CultureInfo.CurrentCulture,
-        HeaderFormat = headerFormat ??= CalendarTextFormat.Parse(HeaderFormat),
-        HeaderFormatter = HeaderFormatter,
-        WeekdayNameFormat = WeekdayNameFormat,
-        PrevButtonText = PrevButtonText,
-        NextButtonText = NextButtonText,
-        TodayButtonText = TodayButtonText,
-        CanNavigateBackward = CanNavigate(-1),
-        CanNavigateForward = CanNavigate(1),
-        MonthIndicatorVisible = MonthIndicatorVisible,
-        OutsideMonthDaysVisible = OutsideMonthDaysVisible,
-        IsSelected = isDateSelected,
-        IsInRange = isDateInSelectedRange,
-        IsDisabled = isDateDisabled,
-        DayPainter = DayPainter,
-        SlideOffset = (float)SlideOffset,
-        SlideOpacity = (float)SlideOpacity
-    };
+        var state = renderState;
+        state.Culture = ResolveFormatCulture();
+        state.HeaderFormat = headerFormat;
+        state.HeaderFormatter = HeaderFormatter;
+        state.WeekdayNameFormat = WeekdayNameFormat;
+        state.PrevButtonText = PrevButtonText;
+        state.NextButtonText = NextButtonText;
+        state.TodayButtonText = TodayButtonText;
+        state.CanNavigateBackward = CanNavigate(-1);
+        state.CanNavigateForward = CanNavigate(1);
+        state.MonthIndicatorVisible = MonthIndicatorVisible;
+        state.OutsideMonthDaysVisible = OutsideMonthDaysVisible;
+        state.IsSelected = isDateSelected;
+        state.IsInRange = isDateInSelectedRange;
+        state.IsDisabled = isDateDisabled;
+        state.DayPainter = DayPainter;
+        state.SlideOffset = (float)SlideOffset;
+        state.SlideOpacity = (float)SlideOpacity;
+        return state;
+    }
+
+    private CultureInfo ResolveFormatCulture()
+    {
+        var culture = Culture ?? CultureInfo.CurrentCulture;
+        if (!ReferenceEquals(culture, cultureSource))
+        {
+            cultureSource = culture;
+            formatCulture = CalendarCulture.Gregorian(culture);
+        }
+
+        return formatCulture;
+    }
 
     //--------------------------------------------------------------------------------
     // Month
@@ -396,7 +432,7 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
             OutsideMonthDaysVisible = OutsideMonthDaysVisible,
             MaxVisibleSlots = MaxVisibleSlots
         };
-        var display = DisplayDate;
+        var display = ShownMonth(DisplayDate);
         Month = builder.Build(display.Year, display.Month, EffectiveToday, Events, Stamps, Holidays, DayLabels, DayAppearances);
         OnPropertyChanged(nameof(Month));
         InvalidateLayout();
@@ -420,7 +456,7 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
             dateTimer.Tick += OnDateTick;
         }
 
-        dateTimer.Interval = CalendarNavigation.NextDateChangeDelay(DateTime.Now);
+        dateTimer.Interval = CalendarNavigation.NextDateCheckDelay(DateTime.Now);
         dateTimer.Start();
     }
 
@@ -456,31 +492,37 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
 
     private static void OnEventsChanged(BindableObject bindable, object oldValue, object newValue)
     {
-        var view = (ClamCalendarView)bindable;
+        var view = ChangedView(bindable);
         view.eventsWatcher.Watch(newValue);
         view.RebuildMonth();
     }
 
     private static void OnStampsChanged(BindableObject bindable, object oldValue, object newValue)
     {
-        var view = (ClamCalendarView)bindable;
+        var view = ChangedView(bindable);
         view.stampsWatcher.Watch(newValue);
         view.RebuildMonth();
     }
 
     private static void OnHolidaysChanged(BindableObject bindable, object oldValue, object newValue)
     {
-        var view = (ClamCalendarView)bindable;
+        var view = ChangedView(bindable);
         view.holidaysWatcher.Watch(newValue);
         view.RebuildMonth();
     }
 
+    private void OnDataCollectionChanged()
+    {
+        RequireUiThread();
+        RebuildMonth();
+    }
+
     private static void OnMonthInputChanged(BindableObject bindable, object oldValue, object newValue) =>
-        ((ClamCalendarView)bindable).RebuildMonth();
+        ChangedView(bindable).RebuildMonth();
 
     private static void OnTodayChanged(BindableObject bindable, object oldValue, object newValue)
     {
-        var view = (ClamCalendarView)bindable;
+        var view = ChangedView(bindable);
         view.RebuildMonth();
         view.StopDateTimer();
         view.StartDateTimer();
@@ -488,19 +530,25 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
 
     private static void OnLayoutInputChanged(BindableObject bindable, object oldValue, object newValue)
     {
-        var view = (ClamCalendarView)bindable;
+        var view = ChangedView(bindable);
         view.CancelInput();
         view.InvalidateLayout();
     }
 
     private static void OnRenderInputChanged(BindableObject bindable, object oldValue, object newValue) =>
-        ((ClamCalendarView)bindable).InvalidateSurface();
+        ChangedView(bindable).InvalidateSurface();
 
     private static void OnHeaderFormatChanged(BindableObject bindable, object oldValue, object newValue)
     {
-        var view = (ClamCalendarView)bindable;
-        view.headerFormat = null;
+        var view = ChangedView(bindable);
+        view.headerFormat = CalendarTextFormat.Parse((string?)newValue);
         view.InvalidateSurface();
+    }
+
+    private static bool ValidateHeaderFormat(object? value)
+    {
+        _ = CalendarTextFormat.Parse((string?)value).Format(new DateTime(2000, 1, 1), CultureInfo.InvariantCulture);
+        return true;
     }
 
     private void OnSizeChanged(object? sender, EventArgs e)

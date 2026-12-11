@@ -1,5 +1,7 @@
 namespace ClamCalendar.Tests;
 
+using System.Reflection;
+
 public sealed class ClamCalendarViewStyleTests
 {
     [Fact]
@@ -99,6 +101,49 @@ public sealed class ClamCalendarViewStyleTests
         Assert.Throws<ArgumentOutOfRangeException>(() => view.MaxVisibleDots = -1);
         Assert.Throws<ArgumentOutOfRangeException>(() => view.WeekNumberWidth = 0);
         Assert.Throws<ArgumentOutOfRangeException>(() => view.WeekNumberFontSize = -1);
+    }
+
+    [Fact]
+    public void NegativeCountsAreRejected()
+    {
+        // Arrange
+        using var view = new ClamCalendarView();
+        view.MaxVisibleSlots = 2;
+
+        // Act & Assert
+        Assert.Throws<ArgumentOutOfRangeException>(() => view.MaxVisibleSlots = -1);
+        Assert.Equal(2, view.MaxVisibleSlots);
+        Assert.Throws<ArgumentOutOfRangeException>(() => view.MaxSelectableDays = -1);
+        Assert.Equal(0, view.MaxSelectableDays);
+    }
+
+    [Fact]
+    public void NullColorsTextsAndSelectedDatesAreRejected()
+    {
+        // Arrange
+        using var view = new ClamCalendarView();
+        var colors = typeof(ClamCalendarView).GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Select(static x => x.GetValue(null))
+            .OfType<BindableProperty>()
+            .Where(static x => x.ReturnType == typeof(Color))
+            .ToArray();
+        var selectedDates = view.SelectedDates;
+
+        // Act & Assert
+        Assert.Equal(27, colors.Length);
+        foreach (var property in colors)
+        {
+            var color = view.GetValue(property);
+            Assert.Throws<ArgumentNullException>(() => view.SetValue(property, null));
+            Assert.Same(color, view.GetValue(property));
+        }
+
+        Assert.Throws<ArgumentNullException>(() => view.PrevButtonText = null!);
+        Assert.Throws<ArgumentNullException>(() => view.NextButtonText = null!);
+        Assert.Throws<ArgumentNullException>(() => view.TodayButtonText = null!);
+        Assert.Throws<ArgumentNullException>(() => view.SetValue(ClamCalendarView.SelectedDatesProperty, null));
+        Assert.Equal("Today", view.TodayButtonText);
+        Assert.Same(selectedDates, view.SelectedDates);
     }
 
     [Fact]
