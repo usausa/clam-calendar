@@ -2,9 +2,10 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:s="http://smart/maui"
+             xmlns:clam="clr-namespace:ClamCalendar;assembly=ClamCalendar"
+             xmlns:cmc="clr-namespace:MauiComponents.Controls;assembly=MauiComponents.Controls"
              xmlns:shell="clr-namespace:Example.Shell"
              xmlns:module="clr-namespace:Example.Modules.Calendar"
-             xmlns:clam="clr-namespace:ClamCalendar;assembly=ClamCalendar" xmlns:cmc="clr-namespace:MauiComponents.Controls;assembly=MauiComponents.Controls"
              x:Class="Example.Modules.Calendar.CalendarBookingView"
              x:DataType="{x:Type module:CalendarBookingViewModel}"
              s:BindingContextResolver.Type="{x:Type module:CalendarBookingViewModel}"
@@ -22,6 +23,9 @@
             <!-- Today and the next months are bookable (MinDate / MaxDate), the sold-out days are disabled and a stay is limited by MaxSelectableDays -->
             <!-- DayAppearances paints the sold-out days and frames the days that cost more -->
             <clam:ClamCalendarView Grid.Row="0"
+                                   SelectionMode="{Binding SelectionMode}"
+                                   MinDate="{Binding MinDate}"
+                                   MaxDate="{Binding MaxDate}"
                                    AllowDeselect="False"
                                    DayAppearances="{Binding DayAppearances}"
                                    DayTappedCommand="{Binding DayTappedCommand}"
@@ -29,13 +33,10 @@
                                    DisplayDate="{Binding DisplayDate, Mode=TwoWay}"
                                    DisplayDateChangedCommand="{Binding DisplayDateChangedCommand}"
                                    Holidays="{Binding Holidays}"
-                                   MaxDate="{Binding MaxDate}"
                                    MaxSelectableDays="{Binding MaxSelectableDays}"
-                                   MinDate="{Binding MinDate}"
                                    SelectedDate="{Binding SelectedDate, Mode=TwoWay}"
                                    SelectedEndDate="{Binding SelectedEndDate, Mode=TwoWay}"
                                    SelectedStartDate="{Binding SelectedStartDate, Mode=TwoWay}"
-                                   SelectionMode="{Binding SelectionMode}"
                                    Stamps="{Binding Stamps}"
                                    TodayButtonVisible="True" />
 

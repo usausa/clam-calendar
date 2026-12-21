@@ -2,9 +2,10 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:s="http://smart/maui"
+             xmlns:clam="clr-namespace:ClamCalendar;assembly=ClamCalendar"
+             xmlns:cmc="clr-namespace:MauiComponents.Controls;assembly=MauiComponents.Controls"
              xmlns:shell="clr-namespace:Example.Shell"
              xmlns:module="clr-namespace:Example.Modules.Calendar"
-             xmlns:clam="clr-namespace:ClamCalendar;assembly=ClamCalendar" xmlns:cmc="clr-namespace:MauiComponents.Controls;assembly=MauiComponents.Controls"
              x:Class="Example.Modules.Calendar.CalendarBasicView"
              x:DataType="{x:Type module:CalendarBasicViewModel}"
              s:BindingContextResolver.Type="{x:Type module:CalendarBasicViewModel}"
@@ -20,6 +21,9 @@
         <Grid Style="{StaticResource FillGrid}"
               RowDefinitions="*,Auto">
             <clam:ClamCalendarView Grid.Row="0"
+                                   SelectionMode="{Binding SelectionMode}"
+                                   MinDate="{Binding MinDate}"
+                                   MaxDate="{Binding MaxDate}"
                                    Culture="{Binding Culture}"
                                    DayAppearances="{Binding DayAppearances}"
                                    DayLongPressedCommand="{Binding DayLongPressedCommand}"
@@ -31,16 +35,13 @@
                                    FirstDayOfWeek="{Binding FirstDayOfWeek}"
                                    FixedWeekRows="{Binding FixedWeekRows}"
                                    Holidays="{Binding Holidays}"
-                                   MaxDate="{Binding MaxDate}"
                                    MaxVisibleSlots="{Binding MaxVisibleSlots}"
-                                   MinDate="{Binding MinDate}"
                                    OutsideMonthDaysVisible="{Binding OutsideMonthDaysVisible}"
                                    OverflowTappedCommand="{Binding OverflowTappedCommand}"
                                    SelectedDate="{Binding SelectedDate, Mode=TwoWay}"
                                    SelectedDates="{Binding SelectedDates}"
                                    SelectedEndDate="{Binding SelectedEndDate, Mode=TwoWay}"
                                    SelectedStartDate="{Binding SelectedStartDate, Mode=TwoWay}"
-                                   SelectionMode="{Binding SelectionMode}"
                                    Stamps="{Binding Stamps}"
                                    TodayButtonVisible="{Binding TodayButtonVisible}" />
 
@@ -65,8 +66,8 @@
                                     Text="None">
                                 <Button.Triggers>
                                     <DataTrigger TargetType="Button"
-                                                 Value="{x:Static clam:CalendarSelectionMode.None}"
-                                                 Binding="{Binding SelectionMode}">
+                                                 Binding="{Binding SelectionMode}"
+                                                 Value="{x:Static clam:CalendarSelectionMode.None}">
                                         <Setter Property="BackgroundColor" Value="{StaticResource BlueDefault}" />
                                         <Setter Property="TextColor" Value="White" />
                                     </DataTrigger>
@@ -79,8 +80,8 @@
                                     Text="Single">
                                 <Button.Triggers>
                                     <DataTrigger TargetType="Button"
-                                                 Value="{x:Static clam:CalendarSelectionMode.SingleDate}"
-                                                 Binding="{Binding SelectionMode}">
+                                                 Binding="{Binding SelectionMode}"
+                                                 Value="{x:Static clam:CalendarSelectionMode.SingleDate}">
                                         <Setter Property="BackgroundColor" Value="{StaticResource BlueDefault}" />
                                         <Setter Property="TextColor" Value="White" />
                                     </DataTrigger>
@@ -93,8 +94,8 @@
                                     Text="Multi">
                                 <Button.Triggers>
                                     <DataTrigger TargetType="Button"
-                                                 Value="{x:Static clam:CalendarSelectionMode.MultipleDates}"
-                                                 Binding="{Binding SelectionMode}">
+                                                 Binding="{Binding SelectionMode}"
+                                                 Value="{x:Static clam:CalendarSelectionMode.MultipleDates}">
                                         <Setter Property="BackgroundColor" Value="{StaticResource BlueDefault}" />
                                         <Setter Property="TextColor" Value="White" />
                                     </DataTrigger>
@@ -107,8 +108,8 @@
                                     Text="Range">
                                 <Button.Triggers>
                                     <DataTrigger TargetType="Button"
-                                                 Value="{x:Static clam:CalendarSelectionMode.DateRange}"
-                                                 Binding="{Binding SelectionMode}">
+                                                 Binding="{Binding SelectionMode}"
+                                                 Value="{x:Static clam:CalendarSelectionMode.DateRange}">
                                         <Setter Property="BackgroundColor" Value="{StaticResource BlueDefault}" />
                                         <Setter Property="TextColor" Value="White" />
                                     </DataTrigger>
@@ -121,8 +122,8 @@
                                     Text="Week">
                                 <Button.Triggers>
                                     <DataTrigger TargetType="Button"
-                                                 Value="{x:Static clam:CalendarSelectionMode.Week}"
-                                                 Binding="{Binding SelectionMode}">
+                                                 Binding="{Binding SelectionMode}"
+                                                 Value="{x:Static clam:CalendarSelectionMode.Week}">
                                         <Setter Property="BackgroundColor" Value="{StaticResource BlueDefault}" />
                                         <Setter Property="TextColor" Value="White" />
                                     </DataTrigger>

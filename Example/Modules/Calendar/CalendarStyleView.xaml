@@ -2,9 +2,10 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:s="http://smart/maui"
+             xmlns:clam="clr-namespace:ClamCalendar;assembly=ClamCalendar"
+             xmlns:cmc="clr-namespace:MauiComponents.Controls;assembly=MauiComponents.Controls"
              xmlns:shell="clr-namespace:Example.Shell"
              xmlns:module="clr-namespace:Example.Modules.Calendar"
-             xmlns:clam="clr-namespace:ClamCalendar;assembly=ClamCalendar" xmlns:cmc="clr-namespace:MauiComponents.Controls;assembly=MauiComponents.Controls"
              x:Class="Example.Modules.Calendar.CalendarStyleView"
              x:DataType="{x:Type module:CalendarStyleViewModel}"
              s:BindingContextResolver.Type="{x:Type module:CalendarStyleViewModel}"
@@ -40,13 +41,13 @@
 
             <clam:ClamCalendarView Grid.Row="1"
                                    Style="{Binding CalendarTheme}"
+                                   SelectionMode="SingleDate"
                                    DisplayDate="{Binding DisplayDate, Mode=TwoWay}"
                                    DisplayDateChangedCommand="{Binding DisplayDateChangedCommand}"
                                    Events="{Binding Events}"
                                    HeaderVisible="{Binding HeaderVisible}"
                                    Holidays="{Binding Holidays}"
                                    SelectedDate="{Binding SelectedDate, Mode=TwoWay}"
-                                   SelectionMode="SingleDate"
                                    TodayButtonVisible="{Binding TodayButtonVisible}"
                                    WeekNumberVisible="{Binding WeekNumberVisible}"
                                    WeekdayNameFormat="{Binding WeekdayNameFormat}" />
@@ -72,8 +73,8 @@
                                     Text="Default">
                                 <Button.Triggers>
                                     <DataTrigger TargetType="Button"
-                                                 Value="Default"
-                                                 Binding="{Binding ThemeName}">
+                                                 Binding="{Binding ThemeName}"
+                                                 Value="Default">
                                         <Setter Property="BackgroundColor" Value="{StaticResource BlueDefault}" />
                                         <Setter Property="TextColor" Value="White" />
                                     </DataTrigger>
@@ -86,8 +87,8 @@
                                     Text="Dark">
                                 <Button.Triggers>
                                     <DataTrigger TargetType="Button"
-                                                 Value="Dark"
-                                                 Binding="{Binding ThemeName}">
+                                                 Binding="{Binding ThemeName}"
+                                                 Value="Dark">
                                         <Setter Property="BackgroundColor" Value="{StaticResource BlueDefault}" />
                                         <Setter Property="TextColor" Value="White" />
                                     </DataTrigger>
@@ -100,8 +101,8 @@
                                     Text="Accent">
                                 <Button.Triggers>
                                     <DataTrigger TargetType="Button"
-                                                 Value="Accent"
-                                                 Binding="{Binding ThemeName}">
+                                                 Binding="{Binding ThemeName}"
+                                                 Value="Accent">
                                         <Setter Property="BackgroundColor" Value="{StaticResource BlueDefault}" />
                                         <Setter Property="TextColor" Value="White" />
                                     </DataTrigger>
@@ -114,8 +115,8 @@
                                     Text="Minimal">
                                 <Button.Triggers>
                                     <DataTrigger TargetType="Button"
-                                                 Value="Minimal"
-                                                 Binding="{Binding ThemeName}">
+                                                 Binding="{Binding ThemeName}"
+                                                 Value="Minimal">
                                         <Setter Property="BackgroundColor" Value="{StaticResource BlueDefault}" />
                                         <Setter Property="TextColor" Value="White" />
                                     </DataTrigger>
@@ -134,8 +135,8 @@
                                     Text="Initial">
                                 <Button.Triggers>
                                     <DataTrigger TargetType="Button"
-                                                 Value="{x:Static clam:CalendarWeekdayNameFormat.Initial}"
-                                                 Binding="{Binding WeekdayNameFormat}">
+                                                 Binding="{Binding WeekdayNameFormat}"
+                                                 Value="{x:Static clam:CalendarWeekdayNameFormat.Initial}">
                                         <Setter Property="BackgroundColor" Value="{StaticResource BlueDefault}" />
                                         <Setter Property="TextColor" Value="White" />
                                     </DataTrigger>
@@ -148,8 +149,8 @@
                                     Text="Abbreviated">
                                 <Button.Triggers>
                                     <DataTrigger TargetType="Button"
-                                                 Value="{x:Static clam:CalendarWeekdayNameFormat.Abbreviated}"
-                                                 Binding="{Binding WeekdayNameFormat}">
+                                                 Binding="{Binding WeekdayNameFormat}"
+                                                 Value="{x:Static clam:CalendarWeekdayNameFormat.Abbreviated}">
                                         <Setter Property="BackgroundColor" Value="{StaticResource BlueDefault}" />
                                         <Setter Property="TextColor" Value="White" />
                                     </DataTrigger>
@@ -162,8 +163,8 @@
                                     Text="Full">
                                 <Button.Triggers>
                                     <DataTrigger TargetType="Button"
-                                                 Value="{x:Static clam:CalendarWeekdayNameFormat.Full}"
-                                                 Binding="{Binding WeekdayNameFormat}">
+                                                 Binding="{Binding WeekdayNameFormat}"
+                                                 Value="{x:Static clam:CalendarWeekdayNameFormat.Full}">
                                         <Setter Property="BackgroundColor" Value="{StaticResource BlueDefault}" />
                                         <Setter Property="TextColor" Value="White" />
                                     </DataTrigger>
