@@ -139,6 +139,27 @@ public sealed class CalendarRendererTests
         Assert.Equal("月曜日", CalendarRenderer.FormatWeekdayName(DayOfWeek.Monday, japanese, CalendarWeekdayNameFormat.Full));
     }
 
+    [Theory]
+    [InlineData("Su Mo Tu We Th Fr Sa", "S M T W T F S")]
+    [InlineData("周日 周一 周二 周三 周四 周五 周六", "日 一 二 三 四 五 六")]
+    [InlineData("dg. dl. dt. dc. dj. dv. ds.", "G L T C J V S")]
+    [InlineData("CN T2 T3 T4 T5 T6 T7", "C T T T T T T")]
+    [InlineData("ab1 ab2 ab3 ab4 ab5 ab6 ab7", "1 2 3 4 5 6 7")]
+    [InlineData("ab ab ab ab ab ab ab", "B B B B B B B")]
+    [InlineData("a ab ac ad ae af ag", "A A A A A A A")]
+    [InlineData("      ", "      ")]
+    public void InitialLeavesOutTheHeadThatAllTheNamesShare(string names, string expected)
+    {
+        // Arrange
+        var culture = new CultureInfo("en-US") { DateTimeFormat = { ShortestDayNames = names.Split(' ') } };
+
+        // Act
+        var initials = Enum.GetValues<DayOfWeek>().Select(x => CalendarRenderer.FormatWeekdayName(x, culture, CalendarWeekdayNameFormat.Initial));
+
+        // Assert
+        Assert.Equal(expected, String.Join(' ', initials));
+    }
+
     [Fact]
     public void EventTextCombinesTimeGlyphAndTitle()
     {

@@ -34,7 +34,7 @@
 | `DayPainter` | `Action<SKCanvas, CalendarDayPaintContext>?` | `null` | ✓ | Draws over each day of the month (see below) |
 | `PrevButtonText`, `NextButtonText`, `TodayButtonText` | `string` | `◀`, `▶`, `Today` | ✓ | Button texts |
 | `WeekdayHeaderVisible` | `bool` | `true` | ✓ | Weekday row |
-| `WeekdayNameFormat` | `CalendarWeekdayNameFormat` | `Initial` | ✓ | `Initial` (M / 月), `Abbreviated` (Mon) or `Full` (Monday) |
+| `WeekdayNameFormat` | `CalendarWeekdayNameFormat` | `Initial` | ✓ | `Initial` (M / 月, the first letter of the shortest names after the part that all seven share), `Abbreviated` (Mon) or `Full` (Monday) |
 | `MonthIndicatorVisible` | `bool` | `false` | ✓ | Month number watermark behind the cells |
 | `WeekNumberVisible` | `bool` | `false` | ✓ | Narrow column on the left with the ISO 8601 week of the Thursday of the row, so the number does not shift with `FirstDayOfWeek`; a tap of the column is a tap of the first day of the row |
 | `SelectionMode` | `CalendarSelectionMode` | `None` | ✓ | `None`, `SingleDate`, `MultipleDates`, `DateRange` or `Week` |

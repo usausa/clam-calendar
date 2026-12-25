@@ -70,9 +70,30 @@ internal sealed class CalendarRenderer : IDisposable
             case CalendarWeekdayNameFormat.Abbreviated:
                 return culture.DateTimeFormat.GetAbbreviatedDayName(dayOfWeek);
             default:
-                var abbreviated = culture.DateTimeFormat.GetAbbreviatedDayName(dayOfWeek);
-                return abbreviated.Length > 0 ? StringInfo.GetNextTextElement(abbreviated).ToUpper(culture) : abbreviated;
+                var names = culture.DateTimeFormat.ShortestDayNames;
+                return StringInfo.GetNextTextElement(names[(int)dayOfWeek], GetSharedLength(names)).ToUpper(culture);
         }
+    }
+
+    private static int GetSharedLength(string[] names)
+    {
+        var first = names[0];
+        var length = 0;
+        while (length < first.Length)
+        {
+            var next = length + StringInfo.GetNextTextElementLength(first, length);
+            foreach (var name in names)
+            {
+                if ((name.Length <= next) || (String.CompareOrdinal(name, length, first, length, next - length) != 0))
+                {
+                    return length;
+                }
+            }
+
+            length = next;
+        }
+
+        return length;
     }
 
     public static int GetWeekNumber(CalendarWeek week)
