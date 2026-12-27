@@ -15,7 +15,7 @@
              shell:ShellProperty.Function2Enabled="True">
 
     <Grid Style="{StaticResource MenuGrid}"
-          RowDefinitions="*,*,*,*,*,*,*">
+          RowDefinitions="*,*,*,*,*,*,*,*,*">
         <Button Grid.Row="0"
                 Style="{StaticResource MenuButton}"
                 Command="{Binding ForwardCommand}"
@@ -51,6 +51,16 @@
                 Command="{Binding ForwardCommand}"
                 CommandParameter="{x:Static modules:ViewId.CalendarCompact}"
                 Text="7.Compact" />
+        <Button Grid.Row="7"
+                Style="{StaticResource ApplicationMenuButton}"
+                Command="{Binding ForwardCommand}"
+                CommandParameter="{x:Static modules:ViewId.CalendarFan}"
+                Text="8.Fan events" />
+        <Button Grid.Row="8"
+                Style="{StaticResource ApplicationMenuButton}"
+                Command="{Binding ForwardCommand}"
+                CommandParameter="{x:Static modules:ViewId.CalendarAdvent}"
+                Text="9.Advent" />
     </Grid>
 
 </ContentView>

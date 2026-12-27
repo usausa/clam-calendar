@@ -15,6 +15,10 @@ Month building, event placement, selection and touch handling run in C#, so the 
 |:-:|:-:|:-:|
 | <img src="Document/booking.png" width="240" /> | <img src="Document/agenda.png" width="240" /> | <img src="Document/compact.png" width="240" /> |
 
+| 🎤 Fan events | 🎁 Advent |
+|:-:|:-:|
+| <img src="Document/fan.png" width="240" /> | <img src="Document/advent.png" width="240" /> |
+
 ## 🚀 Quick Start
 
 Call `UseSkiaSharp()` when building the application.  

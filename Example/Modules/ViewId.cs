@@ -9,5 +9,7 @@ public enum ViewId
     CalendarBooking,
     CalendarPainter,
     CalendarAgenda,
-    CalendarCompact
+    CalendarCompact,
+    CalendarFan,
+    CalendarAdvent
 }

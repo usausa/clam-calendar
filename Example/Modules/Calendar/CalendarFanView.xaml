@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:s="http://smart/maui"
+             xmlns:clam="clr-namespace:ClamCalendar;assembly=ClamCalendar"
+             xmlns:shell="clr-namespace:Example.Shell"
+             xmlns:module="clr-namespace:Example.Modules.Calendar"
+             x:Class="Example.Modules.Calendar.CalendarFanView"
+             x:DataType="{x:Type module:CalendarFanViewModel}"
+             s:BindingContextResolver.Type="{x:Type module:CalendarFanViewModel}"
+             shell:ShellProperty.Title="Fan events"
+             shell:ShellProperty.Function1Text="Back"
+             shell:ShellProperty.Function1Enabled="True">
+
+    <Grid Style="{StaticResource FillGrid}"
+          RowDefinitions="*,Auto">
+        <clam:ClamCalendarView Grid.Row="0"
+                               Style="{StaticResource FanCalendar}"
+                               SelectionMode="SingleDate"
+                               DisplayDate="{Binding DisplayDate, Mode=TwoWay}"
+                               Events="{Binding Events}"
+                               SelectedDate="{Binding SelectedDate, Mode=TwoWay}"
+                               Stamps="{Binding Stamps}"
+                               Today="{Binding Today}" />
+
+        <Grid Grid.Row="1"
+              Style="{StaticResource LegendGrid}"
+              ColumnDefinitions="*,*,*,*">
+            <Label Grid.Column="0"
+                   Style="{StaticResource LegendLabel}"
+                   Text="● 配信"
+                   TextColor="#8A68BD" />
+            <Label Grid.Column="1"
+                   Style="{StaticResource LegendLabel}"
+                   Text="● ライブ"
+                   TextColor="#B75C91" />
+            <Label Grid.Column="2"
+                   Style="{StaticResource LegendLabel}"
+                   Text="● グッズ"
+                   TextColor="#399C8E" />
+            <Label Grid.Column="3"
+                   Style="{StaticResource LegendLabel}"
+                   Text="♥ 記念日"
+                   TextColor="#BE5F9D" />
+        </Grid>
+    </Grid>
+
+</ContentView>
