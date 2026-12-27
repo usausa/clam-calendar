@@ -23,14 +23,14 @@ public sealed class SelectionTests
         var dates = new List<DateOnly>();
 
         // Act & Assert
-        Assert.True(CalendarSelectionLogic.TapMultiple(dates, Day1, 2));
-        Assert.True(CalendarSelectionLogic.TapMultiple(dates, Day5, 2));
-        Assert.False(CalendarSelectionLogic.TapMultiple(dates, Day9, 2));
+        Assert.True(CalendarSelectionLogic.TapMultiple(dates, Day1, 2, static _ => false));
+        Assert.True(CalendarSelectionLogic.TapMultiple(dates, Day5, 2, static _ => false));
+        Assert.False(CalendarSelectionLogic.TapMultiple(dates, Day9, 2, static _ => false));
         Assert.Equal([Day1, Day5], dates);
-        Assert.True(CalendarSelectionLogic.TapMultiple(dates, Day1, 2));
+        Assert.True(CalendarSelectionLogic.TapMultiple(dates, Day1, 2, static _ => false));
         Assert.Equal([Day5], dates);
-        Assert.True(CalendarSelectionLogic.TapMultiple(dates, Day9, 0));
-        Assert.True(CalendarSelectionLogic.TapMultiple(dates, Day1, 0));
+        Assert.True(CalendarSelectionLogic.TapMultiple(dates, Day9, 0, static _ => false));
+        Assert.True(CalendarSelectionLogic.TapMultiple(dates, Day1, 0, static _ => false));
         Assert.Equal(3, dates.Count);
     }
 
@@ -208,6 +208,68 @@ public sealed class SelectionTests
         Assert.Null(view.SelectedEndDate);
         Assert.Empty(view.SelectedDates);
         Assert.Equal(6, changes);
+    }
+
+    [Fact]
+    public void ViewKeepsDaysDisabledLaterUntilTheNextTap()
+    {
+        // Arrange
+        using var view = new ClamCalendarView();
+        view.SelectionMode = CalendarSelectionMode.MultipleDates;
+        view.MaxSelectableDays = 2;
+        view.SelectDay(Day1);
+        view.SelectDay(Day5);
+
+        // Act
+        view.MinDate = Day5;
+
+        // Assert
+        Assert.Equal([Day1, Day5], view.SelectedDates);
+
+        // Act & Assert
+        Assert.True(view.SelectDay(Day9));
+        Assert.Equal([Day5, Day9], view.SelectedDates);
+        Assert.False(view.SelectDay(new DateOnly(2026, 9, 10)));
+        Assert.Equal([Day5, Day9], view.SelectedDates);
+
+        // Arrange
+        view.DisabledDates = [Day9];
+
+        // Act & Assert
+        Assert.True(view.SelectDay(Day5));
+        Assert.Empty(view.SelectedDates);
+    }
+
+    [Fact]
+    public void ViewSelectsTheWeekAgainWhenADayInsideWasDisabledLater()
+    {
+        // Arrange
+        using var view = new ClamCalendarView();
+        view.SelectionMode = CalendarSelectionMode.Week;
+        view.SelectDay(Day9);
+        view.DisabledDates = [new DateOnly(2026, 9, 10)];
+
+        // Act & Assert
+        Assert.True(view.SelectDay(Day9));
+        Assert.Equal(6, view.SelectedDates.Count);
+        Assert.DoesNotContain(new DateOnly(2026, 9, 10), view.SelectedDates);
+        Assert.False(view.SelectDay(Day9));
+    }
+
+    [Fact]
+    public void ViewDisablesEveryDayWhileMinDateIsAfterMaxDate()
+    {
+        // Arrange
+        using var view = new ClamCalendarView();
+        view.MinDate = Day9;
+
+        // Act
+        view.MaxDate = Day5;
+
+        // Assert
+        Assert.True(view.IsDateDisabled(Day1));
+        Assert.True(view.IsDateDisabled(new DateOnly(2026, 9, 7)));
+        Assert.True(view.IsDateDisabled(new DateOnly(2026, 9, 10)));
     }
 
     [Fact]

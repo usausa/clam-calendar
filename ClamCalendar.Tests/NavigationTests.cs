@@ -1,5 +1,8 @@
 namespace ClamCalendar.Tests;
 
+using SkiaSharp;
+using SkiaSharp.Views.Maui;
+
 public sealed class NavigationTests
 {
     [Fact]
@@ -87,9 +90,75 @@ public sealed class NavigationTests
         Assert.Equal(new DateOnly(2026, 8, 1), CalendarNavigation.ClampMonth(new DateOnly(2026, 6, 1), min, max));
         Assert.Equal(new DateOnly(2026, 10, 1), CalendarNavigation.ClampMonth(new DateOnly(2027, 1, 1), min, max));
         Assert.Equal(new DateOnly(2026, 9, 1), CalendarNavigation.ClampMonth(new DateOnly(2026, 9, 20), min, max));
-        Assert.True(CalendarNavigation.IsMonthWithinLimits(new DateOnly(2026, 8, 1), min, max));
-        Assert.False(CalendarNavigation.IsMonthWithinLimits(new DateOnly(2026, 7, 31), min, max));
-        Assert.True(CalendarNavigation.IsMonthWithinLimits(new DateOnly(2026, 7, 31), null, null));
+    }
+
+    [Theory]
+    [InlineData(5, 1, true)]
+    [InlineData(5, 0, false)]
+    [InlineData(5, -1, false)]
+    [InlineData(8, -1, true)]
+    [InlineData(10, 1, true)]
+    [InlineData(10, 0, true)]
+    [InlineData(12, 1, false)]
+    [InlineData(12, 0, false)]
+    [InlineData(12, -1, true)]
+    public void AMonthLeadsInsideTheLimitsOnlyWhenTheMoveGoesTowardsThem(int month, int months, bool expected)
+    {
+        // Act & Assert
+        Assert.Equal(expected, CalendarNavigation.LeadsInsideLimits(new DateOnly(2026, month, 20), months, new DateOnly(2026, 8, 15), new DateOnly(2026, 10, 5)));
+        Assert.True(CalendarNavigation.LeadsInsideLimits(new DateOnly(2026, month, 20), months, null, null));
+    }
+
+    [Theory]
+    [InlineData(-60, 4)]
+    [InlineData(60, 12)]
+    public void SwipeFromAMonthBeforeTheLimitsGoesOnlyTowardsThem(float distance, int expected)
+    {
+        // Arrange
+        using var view = CreateView(new DateOnly(2026, 12, 1));
+        view.MinDate = new DateOnly(2027, 4, 15);
+
+        // Act
+        Swipe(view, distance);
+
+        // Assert
+        Assert.Equal(expected, view.DisplayDate.Month);
+    }
+
+    [Theory]
+    [InlineData(60, 8)]
+    [InlineData(-60, 12)]
+    public void SwipeFromAMonthAfterTheLimitsGoesOnlyTowardsThem(float distance, int expected)
+    {
+        // Arrange
+        using var view = CreateView(new DateOnly(2026, 12, 1));
+        view.MaxDate = new DateOnly(2026, 8, 15);
+
+        // Act
+        Swipe(view, distance);
+
+        // Assert
+        Assert.Equal(expected, view.DisplayDate.Month);
+    }
+
+    private static ClamCalendarView CreateView(DateOnly displayDate)
+    {
+        var view = new ClamCalendarView
+        {
+            DisplayDate = displayDate,
+            NavigationAnimationEnabled = false,
+            Handler = new TestViewHandler(),
+            Frame = new Rect(0, 0, 350, 500)
+        };
+        ((ISKCanvasView)view).OnCanvasSizeChanged(new SKSizeI(350, 500));
+        return view;
+    }
+
+    private static void Swipe(ISKCanvasView view, float distance)
+    {
+        view.OnTouch(new SKTouchEventArgs(1, SKTouchAction.Pressed, new SKPoint(175, 250), true));
+        view.OnTouch(new SKTouchEventArgs(1, SKTouchAction.Moved, new SKPoint(175 + distance, 250), true));
+        view.OnTouch(new SKTouchEventArgs(1, SKTouchAction.Released, new SKPoint(175 + distance, 250), false));
     }
 
     [Fact]

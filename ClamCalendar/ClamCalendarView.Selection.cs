@@ -123,7 +123,7 @@ public partial class ClamCalendarView
                 selectionUpdating = true;
                 try
                 {
-                    toggled = CalendarSelectionLogic.TapMultiple(SelectedDates, date, MaxSelectableDays);
+                    toggled = CalendarSelectionLogic.TapMultiple(SelectedDates, date, MaxSelectableDays, IsDateDisabled);
                 }
                 finally
                 {
@@ -158,7 +158,7 @@ public partial class ClamCalendarView
                 return true;
             case CalendarSelectionMode.Week:
                 var week = CalendarSelectionLogic.SelectWeek(date, FirstDayOfWeek, IsDateDisabled);
-                if ((week[0] == SelectedStartDate) && (week[^1] == SelectedEndDate))
+                if ((week[0] == SelectedStartDate) && (week[^1] == SelectedEndDate) && SelectedDates.SequenceEqual(week))
                 {
                     return false;
                 }

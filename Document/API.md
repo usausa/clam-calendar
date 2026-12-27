@@ -23,7 +23,7 @@
 | `DisabledDates` | `IEnumerable<DateOnly>?` | `null` | ✓ | Dates that cannot be selected or tapped; an `INotifyCollectionChanged` source redraws on change |
 | `FixedWeekRows` | `bool` | `true` | ✓ | Always six rows, or the four to six rows the month needs |
 | `OutsideMonthDaysVisible` | `bool` | `true` | ✓ | Draw the days of the neighboring months; when `false` they stay blank and their events and stamps are dropped |
-| `MaxVisibleSlots` | `int` | `0` | ✓ | Event rows per week; `0` is unlimited, hidden events are counted per day and drawn as `+N` |
+| `MaxVisibleSlots` | `int` | `0` | ✓ | Event rows per week; `0` is unlimited, hidden events are counted per day and drawn as `+N`. Rows below the bottom of the cell are cut without being counted, so set the number of rows that fit |
 | `SwipeEnabled` | `bool` | `true` | ✓ | Horizontal swipe moves the month |
 | `NavigationAnimationEnabled` | `bool` | `true` | ✓ | Slide animation of the body when the month changes |
 | `HeaderVisible` | `bool` | `true` | ✓ | Row with the title and the navigation buttons; set `false` to use a header of the page |
@@ -54,7 +54,7 @@
 | Name | Returns | Description |
 |---|---|---|
 | `Navigate(int months)` | `void` | Moves by months and stops at the months of `MinDate` and `MaxDate` |
-| `CanNavigate(int months)` | `bool` | Whether the month that far away is inside the limits |
+| `CanNavigate(int months)` | `bool` | Whether the month that far away is inside the limits, or on the way to them from a month outside |
 | `GoToToday()` | `void` | Shows the month of `EffectiveToday`, or the nearest month inside the limits |
 | `IsDateDisabled(DateOnly date)` | `bool` | Outside `MinDate` / `MaxDate` or listed in `DisabledDates` |
 | `IsDateSelected(DateOnly date)` | `bool` | Selected in the current mode |
@@ -78,6 +78,8 @@
 | `FrameRendered` | `CalendarFrameEventArgs` | Raised after every painted frame with `ElapsedMilliseconds`, `DayCount` (the drawn day cells), `TextMeasurements` (measurements added by this frame) and `Animating` (a month slide is running); not raised while the view has no size |
 
 Disabled days and blank days of the neighboring months raise no tap events.  
+Changing `MinDate`, `MaxDate` or `DisabledDates` keeps the selection. A selected day that became disabled loses its mark, does not count toward the limit of `MultipleDates`, and is dropped by the next tap that changes the selection.  
+While `MinDate` is after `MaxDate`, every day is disabled.  
 With `EventDisplayMode` of `Dots` there are no bars and no `+N`, so every tap of the body is a day tap and `EventTapped` and `OverflowTapped` are never raised; read the events of the day from `CalendarDayEventArgs.Day`.  
 The slide animation and the long press timer need a handler, so they are skipped when the view is not attached.  
 While `Today` is not set and the view is attached, the date of the device is checked at midnight and at least once a minute and the month is rebuilt when it changed, so the today mark moves without a reload; the visible range does not change, so `DisplayDateChanged` is not raised.  
@@ -295,7 +297,7 @@ Days of the neighboring months that are not drawn because of `OutsideMonthDaysVi
 
 ### CalendarDateRange
 
-`readonly record struct CalendarDateRange(DateOnly Start, DateOnly End)` with `Days` and `Contains(date)`.  
+`readonly record struct CalendarDateRange(DateOnly Start, DateOnly End)` with `Days` and `Contains(date)`; both ends are included.  
 
 ### Event arguments
 

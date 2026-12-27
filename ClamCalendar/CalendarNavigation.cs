@@ -56,8 +56,11 @@ internal static class CalendarNavigation
         return first;
     }
 
-    public static bool IsMonthWithinLimits(DateOnly date, DateOnly? min, DateOnly? max) =>
-        ClampMonth(date, min, max) == FirstOfMonth(date);
+    public static bool LeadsInsideLimits(DateOnly date, int months, DateOnly? min, DateOnly? max)
+    {
+        var distance = MonthIndex(ClampMonth(date, min, max)) - MonthIndex(date);
+        return (distance == 0) || (Math.Sign(distance) == Math.Sign(months));
+    }
 
     public static (int Week, int Column)? LocatePosition(CalendarDateRange range, DateOnly date)
     {

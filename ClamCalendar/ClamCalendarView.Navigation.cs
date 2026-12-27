@@ -82,7 +82,7 @@ public partial class ClamCalendarView
     }
 
     public bool CanNavigate(int months) =>
-        (OffsetMonth(months) is { } target) && CalendarNavigation.IsMonthWithinLimits(target, MinDate, MaxDate);
+        (OffsetMonth(months) is { } target) && CalendarNavigation.LeadsInsideLimits(target, months, MinDate, MaxDate);
 
     private DateOnly ShownMonth(DateOnly date) =>
         CalendarNavigation.ShownMonth(date, FirstDayOfWeek, FixedWeekRows);

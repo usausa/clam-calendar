@@ -14,21 +14,30 @@ internal static class CalendarSelectionLogic
     public static DateOnly? TapSingle(DateOnly? current, DateOnly date, bool allowDeselect) =>
         current == date ? (allowDeselect ? null : date) : date;
 
-    // Toggles the date; adding stops at the limit
-    public static bool TapMultiple(IList<DateOnly> dates, DateOnly date, int maxSelectableDays)
+    // Toggles the date and drops the ones disabled since they were selected; adding stops at the limit
+    public static bool TapMultiple(IList<DateOnly> dates, DateOnly date, int maxSelectableDays, Func<DateOnly, bool> isDisabled)
     {
         ArgumentNullException.ThrowIfNull(dates);
-        if (dates.Remove(date))
-        {
-            return true;
-        }
-
-        if ((maxSelectableDays > 0) && (dates.Count >= maxSelectableDays))
+        ArgumentNullException.ThrowIfNull(isDisabled);
+        var selected = dates.Contains(date);
+        if (!selected && (maxSelectableDays > 0) && (dates.Count(x => !isDisabled(x)) >= maxSelectableDays))
         {
             return false;
         }
 
-        dates.Add(date);
+        for (var i = dates.Count - 1; i >= 0; i--)
+        {
+            if ((dates[i] == date) || isDisabled(dates[i]))
+            {
+                dates.RemoveAt(i);
+            }
+        }
+
+        if (!selected)
+        {
+            dates.Add(date);
+        }
+
         return true;
     }
 
