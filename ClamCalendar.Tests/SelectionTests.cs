@@ -136,6 +136,30 @@ public sealed class SelectionTests
     }
 
     [Fact]
+    public void WeekSelectionTakesTheRowThatIsShown()
+    {
+        // Arrange
+        using var view = new ClamCalendarView();
+        view.SelectionMode = CalendarSelectionMode.Week;
+        view.Culture = CultureInfo.GetCultureInfo("ja-JP");
+
+        // Act & Assert
+        Assert.True(view.SelectDay(Day9));
+        Assert.Equal(new DateOnly(2026, 9, 6), view.SelectedStartDate);
+        Assert.Equal(new DateOnly(2026, 9, 12), view.SelectedEndDate);
+
+        // Arrange
+        view.Culture = null;
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("ja-JP");
+
+        // Act & Assert
+        Assert.Equal(DayOfWeek.Monday, view.Month.FirstDate.DayOfWeek);
+        Assert.True(view.SelectDay(Day9));
+        Assert.Equal(new DateOnly(2026, 9, 7), view.SelectedStartDate);
+        Assert.Equal(new DateOnly(2026, 9, 13), view.SelectedEndDate);
+    }
+
+    [Fact]
     public void ViewAppliesTapsToTheBoundProperties()
     {
         // Arrange

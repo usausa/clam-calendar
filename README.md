@@ -175,7 +175,7 @@ Holiday calculation, event storage and navigation belong to the application.
 
 | Category | Detail |
 |---|---|
-| **Month** | Monday or any other first day of the week, six fixed rows or the rows the month needs, neighboring days shown or blank, month indicator watermark, ISO 8601 week numbers |
+| **Month** | First day of the week from the culture or of your choice, six fixed rows or the rows the month needs, neighboring days shown or blank, month indicator watermark, ISO 8601 week numbers |
 | **Events** | Single and multi day events placed across weeks, filled bars or plain text, leading glyph and start time, row limit with `+N` overflow, or one colored dot per event |
 | **Days** | Weekend and holiday colors, today mark, small labels such as holiday names, emoji and colored stamps in seven positions, per day colors and frames |
 | **Selection** | None / single date / multiple dates / date range / whole week, deselect and count limits, disabled dates and date limits |

@@ -85,10 +85,10 @@ public partial class ClamCalendarView
         (OffsetMonth(months) is { } target) && CalendarNavigation.LeadsInsideLimits(target, months, MinDate, MaxDate);
 
     private DateOnly ShownMonth(DateOnly date) =>
-        CalendarNavigation.ShownMonth(date, FirstDayOfWeek, FixedWeekRows);
+        CalendarNavigation.ShownMonth(date, ResolveFirstDayOfWeek(), FixedWeekRows);
 
     private DateOnly? OffsetMonth(int months) =>
-        CalendarNavigation.OffsetMonth(DisplayDate, months, FirstDayOfWeek, FixedWeekRows);
+        CalendarNavigation.OffsetMonth(DisplayDate, months, ResolveFirstDayOfWeek(), FixedWeekRows);
 
     private static void OnDisplayDateChanged(BindableObject bindable, object oldValue, object newValue)
     {

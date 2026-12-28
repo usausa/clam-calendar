@@ -263,6 +263,67 @@ public sealed class NavigationTests
     }
 
     [Fact]
+    public void FirstDayOfWeekDefaultsToTheCultureOfTheView()
+    {
+        // Arrange
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("ar-EG");
+        using var view = new ClamCalendarView();
+        view.DisplayDate = new DateOnly(2026, 9, 1);
+        var count = 0;
+        view.DisplayDateChanged += (_, _) => count++;
+
+        // Assert
+        Assert.Null(view.FirstDayOfWeek);
+        Assert.Equal(new DateOnly(2026, 8, 29), view.Month.FirstDate);
+
+        // Act
+        view.Culture = CultureInfo.GetCultureInfo("de-DE");
+
+        // Assert
+        Assert.Equal(new DateOnly(2026, 8, 31), view.Month.FirstDate);
+        Assert.Equal(1, count);
+
+        // Act
+        var month = view.Month;
+        view.Culture = CultureInfo.GetCultureInfo("fr-FR");
+
+        // Assert
+        Assert.Same(month, view.Month);
+        Assert.Equal(1, count);
+
+        // Act
+        view.FirstDayOfWeek = DayOfWeek.Wednesday;
+        view.Culture = CultureInfo.GetCultureInfo("ja-JP");
+
+        // Assert
+        Assert.Equal(new DateOnly(2026, 8, 26), view.Month.FirstDate);
+        Assert.Equal(2, count);
+
+        // Act
+        view.FirstDayOfWeek = null;
+
+        // Assert
+        Assert.Equal(new DateOnly(2026, 8, 30), view.Month.FirstDate);
+        Assert.Equal(3, count);
+    }
+
+    [Fact]
+    public void CalendarLimitsFollowTheWeekOfTheCulture()
+    {
+        // Arrange
+        using var view = new ClamCalendarView();
+        view.Culture = CultureInfo.GetCultureInfo("de-DE");
+        view.DisplayDate = new DateOnly(1, 2, 1);
+
+        // Act & Assert
+        Assert.True(view.CanNavigate(-1));
+        view.Culture = CultureInfo.GetCultureInfo("ja-JP");
+        Assert.False(view.CanNavigate(-1));
+        view.DisplayDate = new DateOnly(1, 1, 1);
+        Assert.Equal((1, 2), (view.Month.Year, view.Month.Month));
+    }
+
+    [Fact]
     public void CommandReceivesTheSameArgumentsAsTheEvent()
     {
         // Arrange

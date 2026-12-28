@@ -157,7 +157,7 @@ public partial class ClamCalendarView
                 OnSelectionChanged();
                 return true;
             case CalendarSelectionMode.Week:
-                var week = CalendarSelectionLogic.SelectWeek(date, FirstDayOfWeek, IsDateDisabled);
+                var week = CalendarSelectionLogic.SelectWeek(date, Month.FirstDate.DayOfWeek, IsDateDisabled);
                 if ((week[0] == SelectedStartDate) && (week[^1] == SelectedEndDate) && SelectedDates.SequenceEqual(week))
                 {
                     return false;

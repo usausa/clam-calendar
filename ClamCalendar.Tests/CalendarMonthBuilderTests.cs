@@ -8,7 +8,7 @@ public sealed class CalendarMonthBuilderTests
     public void FirstDayOfWeekAlignsTheFirstRow()
     {
         // Arrange
-        var monday = new CalendarMonthBuilder();
+        var monday = new CalendarMonthBuilder { FirstDayOfWeek = DayOfWeek.Monday };
         var sunday = new CalendarMonthBuilder { FirstDayOfWeek = DayOfWeek.Sunday };
 
         // Act
@@ -22,6 +22,28 @@ public sealed class CalendarMonthBuilderTests
         Assert.Equal(new DateOnly(2026, 8, 30), sundayMonth.FirstDate);
         Assert.Equal(new DateOnly(2026, 10, 10), sundayMonth.LastDate);
         Assert.Equal(DayOfWeek.Sunday, sundayMonth.Weeks[0].Days[0].Date.DayOfWeek);
+    }
+
+    [Theory]
+    [InlineData("ja-JP", DayOfWeek.Sunday)]
+    [InlineData("de-DE", DayOfWeek.Monday)]
+    [InlineData("ar-EG", DayOfWeek.Saturday)]
+    public void FirstDayOfWeekDefaultsToTheCurrentCulture(string name, DayOfWeek expected)
+    {
+        // Arrange
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(name);
+        var builder = new CalendarMonthBuilder { FixedWeekRows = false };
+
+        // Act
+        var month = builder.Build(2026, 9, Today);
+        var range = builder.GetDisplayRange(2026, 9);
+
+        // Assert
+        Assert.Null(builder.FirstDayOfWeek);
+        Assert.Equal(expected, month.FirstDate.DayOfWeek);
+        Assert.Equal(new CalendarDateRange(month.FirstDate, month.LastDate), range);
+        Assert.True(month.FirstDate <= new DateOnly(2026, 9, 1));
+        Assert.True(month.LastDate >= new DateOnly(2026, 9, 30));
     }
 
     [Fact]

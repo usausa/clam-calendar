@@ -21,8 +21,8 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
     public static readonly BindableProperty DayLabelsProperty = BindableProperty.Create(nameof(DayLabels), typeof(IReadOnlyDictionary<DateOnly, string>), typeof(ClamCalendarView), propertyChanged: OnMonthInputChanged);
     public static readonly BindableProperty DayAppearancesProperty = BindableProperty.Create(nameof(DayAppearances), typeof(IReadOnlyDictionary<DateOnly, CalendarDayAppearance>), typeof(ClamCalendarView), propertyChanged: OnMonthInputChanged);
     public static readonly BindableProperty TodayProperty = BindableProperty.Create(nameof(Today), typeof(DateOnly?), typeof(ClamCalendarView), propertyChanged: OnTodayChanged);
-    public static readonly BindableProperty FirstDayOfWeekProperty = BindableProperty.Create(nameof(FirstDayOfWeek), typeof(DayOfWeek), typeof(ClamCalendarView), DayOfWeek.Monday, propertyChanged: OnMonthInputChanged);
-    public static readonly BindableProperty CultureProperty = BindableProperty.Create(nameof(Culture), typeof(CultureInfo), typeof(ClamCalendarView), propertyChanged: OnRenderInputChanged);
+    public static readonly BindableProperty FirstDayOfWeekProperty = BindableProperty.Create(nameof(FirstDayOfWeek), typeof(DayOfWeek?), typeof(ClamCalendarView), propertyChanged: OnMonthInputChanged);
+    public static readonly BindableProperty CultureProperty = BindableProperty.Create(nameof(Culture), typeof(CultureInfo), typeof(ClamCalendarView), propertyChanged: OnCultureChanged);
     public static readonly BindableProperty FixedWeekRowsProperty = BindableProperty.Create(nameof(FixedWeekRows), typeof(bool), typeof(ClamCalendarView), true, propertyChanged: OnMonthInputChanged);
     public static readonly BindableProperty OutsideMonthDaysVisibleProperty = BindableProperty.Create(nameof(OutsideMonthDaysVisible), typeof(bool), typeof(ClamCalendarView), true, propertyChanged: OnMonthInputChanged);
     public static readonly BindableProperty MaxVisibleSlotsProperty = BindableProperty.Create(nameof(MaxVisibleSlots), typeof(int), typeof(ClamCalendarView), 0, validateValue: static (_, value) => ValidateCount(value, nameof(MaxVisibleSlots)), propertyChanged: OnMonthInputChanged);
@@ -96,9 +96,9 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
         set => SetValue(TodayProperty, value);
     }
 
-    public DayOfWeek FirstDayOfWeek
+    public DayOfWeek? FirstDayOfWeek
     {
-        get => (DayOfWeek)GetValue(FirstDayOfWeekProperty);
+        get => (DayOfWeek?)GetValue(FirstDayOfWeekProperty);
         set => SetValue(FirstDayOfWeekProperty, value);
     }
 
@@ -416,6 +416,9 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
     // Month
     //--------------------------------------------------------------------------------
 
+    private DayOfWeek ResolveFirstDayOfWeek() =>
+        FirstDayOfWeek ?? (Culture ?? CultureInfo.CurrentCulture).DateTimeFormat.FirstDayOfWeek;
+
     private void RebuildMonth() => RebuildMonth(true);
 
     private void RebuildMonth(bool announce)
@@ -427,7 +430,7 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
 
         var builder = new CalendarMonthBuilder
         {
-            FirstDayOfWeek = FirstDayOfWeek,
+            FirstDayOfWeek = ResolveFirstDayOfWeek(),
             FixedWeekRows = FixedWeekRows,
             OutsideMonthDaysVisible = OutsideMonthDaysVisible,
             MaxVisibleSlots = MaxVisibleSlots
@@ -519,6 +522,19 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
 
     private static void OnMonthInputChanged(BindableObject bindable, object oldValue, object newValue) =>
         ChangedView(bindable).RebuildMonth();
+
+    private static void OnCultureChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        var view = ChangedView(bindable);
+        if (view.Month.FirstDate.DayOfWeek == view.ResolveFirstDayOfWeek())
+        {
+            view.InvalidateSurface();
+        }
+        else
+        {
+            view.RebuildMonth();
+        }
+    }
 
     private static void OnTodayChanged(BindableObject bindable, object oldValue, object newValue)
     {

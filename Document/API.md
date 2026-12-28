@@ -17,8 +17,8 @@
 | `EffectiveToday` | `DateOnly` | | | `Today` or the system date |
 | `DayAreaBounds` | `Rect` | | | Area of the day cells in DIP, without the header rows and the week number column; `Rect.Zero` before the view has a size |
 | `SlideOffset`, `SlideOpacity` | `double` | | | Horizontal offset in DIP and opacity of the body while the month slides; `0` and `1` when it does not slide, and both raise `PropertyChanged` on every frame of the animation |
-| `FirstDayOfWeek` | `DayOfWeek` | `Monday` | ✓ | First column of the week |
-| `Culture` | `CultureInfo?` | `null` | ✓ | Culture of the header and the weekday names, always with the Gregorian calendar; `null` uses `CultureInfo.CurrentCulture` |
+| `FirstDayOfWeek` | `DayOfWeek?` | `null` | ✓ | First column of the week; `null` uses the first day of the week of `Culture` |
+| `Culture` | `CultureInfo?` | `null` | ✓ | Culture of the header, the weekday names and the default `FirstDayOfWeek`, always with the Gregorian calendar; `null` uses `CultureInfo.CurrentCulture` |
 | `MinDate`, `MaxDate` | `DateOnly?` | `null` | ✓ | Dates outside are disabled and the month navigation stops at their months |
 | `DisabledDates` | `IEnumerable<DateOnly>?` | `null` | ✓ | Dates that cannot be selected or tapped; an `INotifyCollectionChanged` source redraws on change |
 | `FixedWeekRows` | `bool` | `true` | ✓ | Always six rows, or the four to six rows the month needs |
@@ -195,7 +195,8 @@ Builds the `CalendarMonth` drawn by the view; the view uses it internally and an
 
 | Member | Description |
 |---|---|
-| `FirstDayOfWeek`, `FixedWeekRows`, `OutsideMonthDaysVisible`, `MaxVisibleSlots` | Same meaning as the view properties; init-only |
+| `FirstDayOfWeek` | First column of the week; `null` uses the first day of the week of `CultureInfo.CurrentCulture`; init-only |
+| `FixedWeekRows`, `OutsideMonthDaysVisible`, `MaxVisibleSlots` | Same meaning as the view properties; init-only |
 | `GetDisplayRange(int year, int month)` | `CalendarDateRange` of the rows, including the days of the neighboring months |
 | `Build(int year, int month, DateOnly today, events, stamps, holidays, labels, appearances)` | Builds the month; the data parameters are optional |
 

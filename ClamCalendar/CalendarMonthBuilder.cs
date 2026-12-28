@@ -1,5 +1,7 @@
 namespace ClamCalendar;
 
+using System.Globalization;
+
 using ClamCalendar.Layout;
 
 // Builds the month model drawn by ClamCalendarView; also usable by the application to prepare month data itself
@@ -8,7 +10,7 @@ public sealed class CalendarMonthBuilder
     private const int DaysPerWeek = CalendarEventPlacer.DaysPerWeek;
     private const int FixedWeekCount = 6;
 
-    public DayOfWeek FirstDayOfWeek { get; init; } = DayOfWeek.Monday;
+    public DayOfWeek? FirstDayOfWeek { get; init; }
 
     // Always six rows, or only the rows the month needs (four to six)
     public bool FixedWeekRows { get; init; } = true;
@@ -30,8 +32,9 @@ public sealed class CalendarMonthBuilder
     public CalendarDateRange GetDisplayRange(int year, int month)
     {
         var first = new DateOnly(year, month, 1);
-        var start = first.AddDays(-GetWeekOffset(first, FirstDayOfWeek));
-        return new CalendarDateRange(start, start.AddDays((GetWeekCount(first, FirstDayOfWeek, FixedWeekRows) * DaysPerWeek) - 1));
+        var firstDayOfWeek = FirstDayOfWeek ?? CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
+        var start = first.AddDays(-GetWeekOffset(first, firstDayOfWeek));
+        return new CalendarDateRange(start, start.AddDays((GetWeekCount(first, firstDayOfWeek, FixedWeekRows) * DaysPerWeek) - 1));
     }
 
     internal static bool FitsCalendar(DateOnly first, DayOfWeek firstDayOfWeek, bool fixedWeekRows)
