@@ -98,6 +98,14 @@ internal sealed class CalendarLayout
         BodyBounds = new CalendarRect(0, y, width, Math.Max(0, height - y));
     }
 
+    public static int CountFittingSlots(CalendarStyle style, double height, int weekCount, bool headerVisible, bool weekdayHeaderVisible)
+    {
+        ArgumentNullException.ThrowIfNull(style);
+        var body = height - (headerVisible ? style.HeaderHeight : 0) - (weekdayHeaderVisible ? style.WeekdayHeaderHeight : 0);
+        var rest = (body / weekCount) - style.DateRowHeight - 1 - Math.Min(style.EventRowHeight, style.EventFontSize + 2);
+        return rest < 0 ? 1 : (int)Math.Min(rest / style.SlotRowHeight, Int32.MaxValue - 1) + 1;
+    }
+
     public CalendarRect GetWeekdayHeaderCellBounds(int column) =>
         !WeekdayHeaderVisible || (column < 0) || (column >= DaysPerWeek)
             ? default
@@ -150,7 +158,7 @@ internal sealed class CalendarLayout
         return GetSlotBounds(week, placement.Slot, placement.StartColumn, placement.ColumnSpan);
     }
 
-    // Row that shows +N, placed right below the visible slots of the week
+    // Row that shows +N, below the slots that stay visible on a day with hidden events
     public CalendarRect GetOverflowBounds(int week, int column)
     {
         if ((week < 0) || (week >= WeekCount) || (column < 0) || (column >= DaysPerWeek) || (Month.Weeks[week].Days[column].HiddenEventCount == 0))
@@ -158,7 +166,7 @@ internal sealed class CalendarLayout
             return default;
         }
 
-        return GetSlotBounds(week, Month.Weeks[week].SlotCount, column, 1);
+        return GetSlotBounds(week, Month.Weeks[week].OverflowSlot, column, 1);
     }
 
     public CalendarHit HitTest(double x, double y)

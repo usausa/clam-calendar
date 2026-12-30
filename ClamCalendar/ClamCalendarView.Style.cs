@@ -6,7 +6,7 @@ public partial class ClamCalendarView
     public static readonly BindableProperty HeaderFontSizeProperty = BindableProperty.Create(nameof(HeaderFontSize), typeof(double), typeof(ClamCalendarView), 20d, validateValue: static (_, value) => ValidatePositive(value, nameof(HeaderFontSize)), propertyChanged: OnStyleRenderChanged);
     public static readonly BindableProperty WeekdayHeaderFontSizeProperty = BindableProperty.Create(nameof(WeekdayHeaderFontSize), typeof(double), typeof(ClamCalendarView), 12d, validateValue: static (_, value) => ValidatePositive(value, nameof(WeekdayHeaderFontSize)), propertyChanged: OnStyleRenderChanged);
     public static readonly BindableProperty DateNumberFontSizeProperty = BindableProperty.Create(nameof(DateNumberFontSize), typeof(double), typeof(ClamCalendarView), 14d, validateValue: static (_, value) => ValidatePositive(value, nameof(DateNumberFontSize)), propertyChanged: OnStyleRenderChanged);
-    public static readonly BindableProperty EventFontSizeProperty = BindableProperty.Create(nameof(EventFontSize), typeof(double), typeof(ClamCalendarView), 11d, validateValue: static (_, value) => ValidatePositive(value, nameof(EventFontSize)), propertyChanged: OnStyleRenderChanged);
+    public static readonly BindableProperty EventFontSizeProperty = BindableProperty.Create(nameof(EventFontSize), typeof(double), typeof(ClamCalendarView), 11d, validateValue: static (_, value) => ValidatePositive(value, nameof(EventFontSize)), propertyChanged: OnStyleChanged);
     public static readonly BindableProperty DayLabelFontSizeProperty = BindableProperty.Create(nameof(DayLabelFontSize), typeof(double), typeof(ClamCalendarView), 9d, validateValue: static (_, value) => ValidatePositive(value, nameof(DayLabelFontSize)), propertyChanged: OnStyleRenderChanged);
     public static readonly BindableProperty WeekNumberFontSizeProperty = BindableProperty.Create(nameof(WeekNumberFontSize), typeof(double), typeof(ClamCalendarView), 9d, validateValue: static (_, value) => ValidatePositive(value, nameof(WeekNumberFontSize)), propertyChanged: OnStyleRenderChanged);
     public static readonly BindableProperty MonthIndicatorFontSizeProperty = BindableProperty.Create(nameof(MonthIndicatorFontSize), typeof(double), typeof(ClamCalendarView), 120d, validateValue: static (_, value) => ValidatePositive(value, nameof(MonthIndicatorFontSize)), propertyChanged: OnStyleRenderChanged);
@@ -444,7 +444,7 @@ public partial class ClamCalendarView
         var view = ChangedView(bindable);
         view.RefreshStyle();
         view.CancelInput();
-        view.InvalidateLayout();
+        view.RefitMonth();
     }
 
     internal static void OnStyleRenderChanged(BindableObject bindable, object oldValue, object newValue)

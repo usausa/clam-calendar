@@ -17,7 +17,7 @@ public sealed class CalendarDay
 
     public CalendarDayAppearance? Appearance { get; init; }
 
-    // Every event that covers the day, including the ones hidden by MaxVisibleSlots
+    // Every event that covers the day, including the hidden ones
     public IReadOnlyList<CalendarEvent> Events { get; init; } = [];
 
     public int HiddenEventCount { get; init; }

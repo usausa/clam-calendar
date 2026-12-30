@@ -72,12 +72,13 @@ public sealed class CalendarFrameTests
         view.DisplayDate = date;
         view.MaxVisibleSlots = 2;
         view.Events = Enumerable.Range(0, 10)
-            .Select(i => new CalendarEvent { Title = "e", StartDate = date.AddDays(i), EndDate = date.AddDays(i + 1), BackgroundColor = Colors.Blue })
+            .Select(i => new CalendarEvent { Title = "e", StartDate = date.AddDays(i), EndDate = date.AddDays(i + 2), BackgroundColor = Colors.Blue })
             .Append(new CalendarEvent { Title = "t", StartDate = date, EndDate = date, Style = CalendarEventStyle.Text })
             .ToArray();
         view.Stamps = [new CalendarStamp { Date = date, Glyph = "■", Opacity = 0.5 }];
         view.Paint();
         view.Paint();
+        Assert.True(view.Month.FindDay(date.AddDays(2))!.HiddenEventCount > 0);
 
         // Act
         var started = GC.GetAllocatedBytesForCurrentThread();

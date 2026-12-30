@@ -55,6 +55,7 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
     private ICalendarPlatformBridge? platform;
     private IDispatcherTimer? dateTimer;
     private bool layoutDirty = true;
+    private int fittingSlots;
     private bool disposed;
 
     public event EventHandler<CalendarFrameEventArgs>? FrameRendered;
@@ -428,20 +429,38 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
             return;
         }
 
+        var firstDayOfWeek = ResolveFirstDayOfWeek();
+        var display = ShownMonth(DisplayDate);
+        fittingSlots = CountFittingSlots(CalendarMonthBuilder.GetWeekCount(display, firstDayOfWeek, FixedWeekRows));
         var builder = new CalendarMonthBuilder
         {
-            FirstDayOfWeek = ResolveFirstDayOfWeek(),
+            FirstDayOfWeek = firstDayOfWeek,
             FixedWeekRows = FixedWeekRows,
             OutsideMonthDaysVisible = OutsideMonthDaysVisible,
-            MaxVisibleSlots = MaxVisibleSlots
+            MaxVisibleSlots = MaxVisibleSlots,
+            FittingSlots = fittingSlots
         };
-        var display = ShownMonth(DisplayDate);
         Month = builder.Build(display.Year, display.Month, EffectiveToday, Events, Stamps, Holidays, DayLabels, DayAppearances);
         OnPropertyChanged(nameof(Month));
         InvalidateLayout();
         if (announce)
         {
             AnnounceDisplayRange(false);
+        }
+    }
+
+    private int CountFittingSlots(int weekCount) =>
+        (Height <= 0) || (EventDisplayMode == CalendarEventDisplayMode.Dots) ? 0 : CalendarLayout.CountFittingSlots(EffectiveStyle, Height, weekCount, HeaderVisible, WeekdayHeaderVisible);
+
+    private void RefitMonth()
+    {
+        if (CountFittingSlots(Month.Weeks.Count) == fittingSlots)
+        {
+            InvalidateLayout();
+        }
+        else
+        {
+            RebuildMonth(false);
         }
     }
 
@@ -548,7 +567,7 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
     {
         var view = ChangedView(bindable);
         view.CancelInput();
-        view.InvalidateLayout();
+        view.RefitMonth();
     }
 
     private static void OnRenderInputChanged(BindableObject bindable, object oldValue, object newValue) =>
@@ -570,7 +589,7 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
     private void OnSizeChanged(object? sender, EventArgs e)
     {
         CancelInput();
-        InvalidateLayout();
+        RefitMonth();
     }
 
     private void OnUnloaded(object? sender, EventArgs e) => CancelInput(true);

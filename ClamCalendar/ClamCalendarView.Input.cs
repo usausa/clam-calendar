@@ -98,12 +98,13 @@ public partial class ClamCalendarView
                 break;
             case SKTouchAction.Released:
                 var inside = new CalendarRect(0, 0, Width, Height).Contains(point.X, point.Y);
-                var result = gesture.Release(e.Id, point, inside && (HitTest(point.X, point.Y) == pressHit));
+                var releaseHit = inside ? HitTest(point.X, point.Y) : CalendarHit.None;
+                var result = gesture.Release(e.Id, point, inside && releaseHit.IsSameTarget(pressHit));
                 StopInputTimer();
                 SetParentIntercept(true);
                 if (result.Action == CalendarGestureAction.Tap)
                 {
-                    Activate(pressHit, false);
+                    Activate(releaseHit, false);
                 }
                 else if (result.Action == CalendarGestureAction.Swipe)
                 {
@@ -134,7 +135,15 @@ public partial class ClamCalendarView
 
     private void Swipe(int direction)
     {
-        if (SwipeEnabled && CanNavigate(direction))
+        if (SwipeEnabled)
+        {
+            NavigateInsideLimits(direction);
+        }
+    }
+
+    private void NavigateInsideLimits(int direction)
+    {
+        if (CanNavigate(direction))
         {
             Navigate(direction);
         }
@@ -150,10 +159,10 @@ public partial class ClamCalendarView
         switch (hit.Kind)
         {
             case CalendarHitKind.PrevButton when !longPress:
-                Navigate(-1);
+                NavigateInsideLimits(-1);
                 break;
             case CalendarHitKind.NextButton when !longPress:
-                Navigate(1);
+                NavigateInsideLimits(1);
                 break;
             case CalendarHitKind.TodayButton when !longPress:
                 GoToToday();

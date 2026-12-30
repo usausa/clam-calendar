@@ -141,6 +141,44 @@ public sealed class NavigationTests
         Assert.Equal(expected, view.DisplayDate.Month);
     }
 
+    [Theory]
+    [InlineData(340, 12)]
+    [InlineData(10, 11)]
+    public void ButtonsFromAMonthAfterTheLimitsGoOnlyTowardsThem(float x, int expected)
+    {
+        // Arrange
+        using var view = CreateView(new DateOnly(2026, 12, 1));
+        view.MaxDate = new DateOnly(2026, 11, 15);
+
+        // Act
+        Tap(view, x);
+
+        // Assert
+        Assert.Equal(expected, view.DisplayDate.Month);
+    }
+
+    [Theory]
+    [InlineData(340, 1)]
+    [InlineData(10, 12)]
+    public void ButtonsFromAMonthBeforeTheLimitsGoOnlyTowardsThem(float x, int expected)
+    {
+        // Arrange
+        using var view = CreateView(new DateOnly(2026, 12, 1));
+        view.MinDate = new DateOnly(2027, 1, 15);
+
+        // Act
+        Tap(view, x);
+
+        // Assert
+        Assert.Equal(expected, view.DisplayDate.Month);
+    }
+
+    private static void Tap(ISKCanvasView view, float x)
+    {
+        view.OnTouch(new SKTouchEventArgs(1, SKTouchAction.Pressed, new SKPoint(x, 20), true));
+        view.OnTouch(new SKTouchEventArgs(1, SKTouchAction.Released, new SKPoint(x, 20), false));
+    }
+
     private static ClamCalendarView CreateView(DateOnly displayDate)
     {
         var view = new ClamCalendarView

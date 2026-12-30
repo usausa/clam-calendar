@@ -480,6 +480,40 @@ public sealed class CalendarRendererTests
         Assert.True(ContainsPixel(dotBitmap, dotLayout.GetSlotBounds(1, 0, 3, 1), ToSkColor(Colors.Magenta)));
     }
 
+    [Theory]
+    [InlineData(4, true)]
+    [InlineData(0, false)]
+    public void OnlyRoundedBarsAreAntialiased(double radius, bool expected)
+    {
+        // Arrange
+        var style = new CalendarStyle { EventCornerRadius = radius, GridLineMode = CalendarGridLineMode.None };
+        var day = new DateOnly(2026, 9, 10);
+        var month = new CalendarMonthBuilder().Build(2026, 9, Today, [new CalendarEvent { Title = String.Empty, StartDate = day, EndDate = day, BackgroundColor = Colors.Red }]);
+        var layout = new CalendarLayout(month, style, Width, Height);
+        using var renderer = new CalendarRenderer(style);
+        using var surface = SKSurface.Create(new SKImageInfo(Width * 2, Height * 2));
+
+        // Act
+        surface.Canvas.Scale(2);
+        renderer.Render(surface.Canvas, layout, new CalendarRenderState());
+        using var image = surface.Snapshot();
+        using var bitmap = SKBitmap.FromImage(image);
+
+        // Assert
+        var bounds = layout.GetSlotBounds(1, 0, 3, 1);
+        var blended = 0;
+        for (var y = (int)(bounds.Y * 2); y <= (int)(bounds.Bottom * 2); y++)
+        {
+            for (var x = (int)(bounds.X * 2); x < (int)(bounds.Right * 2); x++)
+            {
+                var pixel = bitmap.GetPixel(x, y);
+                blended += (pixel.Red == 255) && (pixel.Green is > 0 and < 255) ? 1 : 0;
+            }
+        }
+
+        Assert.Equal(expected, blended > 0);
+    }
+
     [Fact]
     public void SlidingFrameWithBarsAllocatesNothing()
     {

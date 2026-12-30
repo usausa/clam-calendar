@@ -146,6 +146,30 @@ public sealed class CalendarLayoutTests
         Assert.Equal(CalendarHitKind.Event, layout.HitTest(overflow.X + 5, overflow.Y - 10).Kind);
     }
 
+    [Theory]
+    [InlineData(320, 6, 16, 11, 1)]
+    [InlineData(331, 6, 16, 11, 1)]
+    [InlineData(332, 6, 16, 11, 1)]
+    [InlineData(439, 6, 16, 11, 1)]
+    [InlineData(440, 6, 16, 11, 2)]
+    [InlineData(440, 5, 16, 11, 2)]
+    [InlineData(720, 6, 16, 11, 4)]
+    [InlineData(720, 5, 16, 11, 5)]
+    [InlineData(440, 6, 16, 14, 1)]
+    [InlineData(440, 6, 16, 30, 1)]
+    [InlineData(416, 6, 8, 11, 2)]
+    [InlineData(10, 6, 16, 11, 1)]
+    public void FittingSlotsShowTheHeightOfTheText(double height, int weekCount, double rowHeight, double fontSize, int expected)
+    {
+        // Arrange
+        var style = new CalendarStyle { EventRowHeight = rowHeight, EventFontSize = fontSize };
+
+        // Act & Assert
+        Assert.Equal(expected, CalendarLayout.CountFittingSlots(style, height, weekCount, true, true));
+        Assert.Equal(expected, CalendarLayout.CountFittingSlots(style, height - style.HeaderHeight, weekCount, false, true));
+        Assert.Equal(expected, CalendarLayout.CountFittingSlots(style, height - style.WeekdayHeaderHeight, weekCount, true, false));
+    }
+
     [Fact]
     public void SlotRowsThatDoNotFitAreClippedToTheWeek()
     {

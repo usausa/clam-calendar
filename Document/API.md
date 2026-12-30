@@ -23,7 +23,7 @@
 | `DisabledDates` | `IEnumerable<DateOnly>?` | `null` | ✓ | Dates that cannot be selected or tapped; an `INotifyCollectionChanged` source redraws on change |
 | `FixedWeekRows` | `bool` | `true` | ✓ | Always six rows, or the four to six rows the month needs |
 | `OutsideMonthDaysVisible` | `bool` | `true` | ✓ | Draw the days of the neighboring months; when `false` they stay blank and their events and stamps are dropped |
-| `MaxVisibleSlots` | `int` | `0` | ✓ | Event rows per week; `0` is unlimited, hidden events are counted per day and drawn as `+N`. Rows below the bottom of the cell are cut without being counted, so set the number of rows that fit |
+| `MaxVisibleSlots` | `int` | `0` | ✓ | Event rows per week; `0` uses the rows that fit the height, and a larger number is reduced to them. Events without a row are counted per day and drawn as `+N` |
 | `SwipeEnabled` | `bool` | `true` | ✓ | Horizontal swipe moves the month |
 | `NavigationAnimationEnabled` | `bool` | `true` | ✓ | Slide animation of the body when the month changes |
 | `HeaderVisible` | `bool` | `true` | ✓ | Row with the title and the navigation buttons; set `false` to use a header of the page |
@@ -196,7 +196,7 @@ Builds the `CalendarMonth` drawn by the view; the view uses it internally and an
 | Member | Description |
 |---|---|
 | `FirstDayOfWeek` | First column of the week; `null` uses the first day of the week of `CultureInfo.CurrentCulture`; init-only |
-| `FixedWeekRows`, `OutsideMonthDaysVisible`, `MaxVisibleSlots` | Same meaning as the view properties; init-only |
+| `FixedWeekRows`, `OutsideMonthDaysVisible`, `MaxVisibleSlots` | Same meaning as the view properties; init-only. The builder has no height, so `0` is unlimited |
 | `GetDisplayRange(int year, int month)` | `CalendarDateRange` of the rows, including the days of the neighboring months |
 | `Build(int year, int month, DateOnly today, events, stamps, holidays, labels, appearances)` | Builds the month; the data parameters are optional |
 
@@ -210,6 +210,7 @@ var month = builder.Build(2026, 9, DateOnly.FromDateTime(DateTime.Today), events
 
 Events are placed week by week: sorted by start column, longer ones first, into the lowest row that is free on every column they cover.  
 With `MaxVisibleSlots`, events that do not fit are dropped from the placements and counted in `CalendarDay.HiddenEventCount`.  
+An event without a row on one of its days is hidden in the whole week. In the view `+N` takes the row below `MaxVisibleSlots`, or the last row that fits, which is at least one.  
 
 ## 🧩 Models
 
@@ -241,7 +242,7 @@ With `MaxVisibleSlots`, events that do not fit are dropped from the placements a
 | `Label` | `string?` | Text from `DayLabels` |
 | `Appearance` | `CalendarDayAppearance?` | Entry of `DayAppearances` |
 | `Events` | `IReadOnlyList<CalendarEvent>` | Every event that covers the day, hidden ones included |
-| `HiddenEventCount` | `int` | Events not drawn because of `MaxVisibleSlots` |
+| `HiddenEventCount` | `int` | Events without a row because of `MaxVisibleSlots` or the height of the view |
 
 ### CalendarEvent
 

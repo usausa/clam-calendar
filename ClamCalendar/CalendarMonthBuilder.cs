@@ -29,6 +29,8 @@ public sealed class CalendarMonthBuilder
         }
     }
 
+    internal int FittingSlots { get; init; }
+
     public CalendarDateRange GetDisplayRange(int year, int month)
     {
         var first = new DateOnly(year, month, 1);
@@ -82,7 +84,8 @@ public sealed class CalendarMonthBuilder
             {
                 Days = days,
                 Placements = placement.Placements,
-                SlotCount = placement.SlotCount
+                SlotCount = placement.SlotCount,
+                OverflowSlot = placement.OverflowSlot
             };
         }
 
@@ -100,7 +103,7 @@ public sealed class CalendarMonthBuilder
     private static int GetWeekOffset(DateOnly date, DayOfWeek firstDayOfWeek) =>
         ((int)date.DayOfWeek - (int)firstDayOfWeek + DaysPerWeek) % DaysPerWeek;
 
-    private static int GetWeekCount(DateOnly first, DayOfWeek firstDayOfWeek, bool fixedWeekRows)
+    internal static int GetWeekCount(DateOnly first, DayOfWeek firstDayOfWeek, bool fixedWeekRows)
     {
         if (fixedWeekRows)
         {
@@ -178,7 +181,7 @@ public sealed class CalendarMonthBuilder
 
         for (var w = 0; w < weekCount; w++)
         {
-            placements[w] = CalendarEventPlacer.Place(candidates[w], MaxVisibleSlots);
+            placements[w] = CalendarEventPlacer.Place(candidates[w], MaxVisibleSlots, FittingSlots);
         }
 
         return placements;

@@ -566,8 +566,10 @@ internal sealed class CalendarRenderer : IDisposable
                 var marginLeft = placement.ContinuesFromPreviousWeek ? 0 : 1;
                 var marginRight = placement.ContinuesToNextWeek ? 0 : 1;
                 roundRect.SetRectRadii(new SKRect((float)rect.X + marginLeft, (float)rect.Y, (float)rect.Right - marginRight, (float)rect.Bottom), [new SKPoint(left, left), new SKPoint(right, right), new SKPoint(right, right), new SKPoint(left, left)]);
-                fillPaint.Color = calendarEvent.BackgroundColor.ToSKColor();
-                canvas.DrawRoundRect(roundRect, fillPaint);
+                var barPaint = (left > 0) || (right > 0) ? paint : fillPaint;
+                barPaint.Style = SKPaintStyle.Fill;
+                barPaint.Color = calendarEvent.BackgroundColor.ToSKColor();
+                canvas.DrawRoundRect(roundRect, barPaint);
             }
 
             DrawText(canvas, rect, eventTexts.GetValue(calendarEvent, FormatEventText), TextAlignment.Start, style.EventFontSize, false, GetEventTextColor(calendarEvent), style.EventPadding);
