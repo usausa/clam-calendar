@@ -407,40 +407,4 @@ public sealed class NavigationTests
         Assert.Null(view.GetDateNumberBounds(new DateOnly(2026, 9, 10)));
         Assert.Null(view.GetDayBounds(new DateOnly(2026, 7, 1)));
     }
-
-    [Fact]
-    public void DateCheckDelayIsAMinuteAtMostAndReachesTheNextDayWithAMargin()
-    {
-        // Act & Assert
-        Assert.Equal(TimeSpan.FromMinutes(1), CalendarNavigation.NextDateCheckDelay(new DateTime(2026, 10, 19, 0, 0, 0, DateTimeKind.Local)));
-        Assert.Equal(TimeSpan.FromMinutes(1), CalendarNavigation.NextDateCheckDelay(new DateTime(2026, 3, 8, 0, 0, 1, DateTimeKind.Local)));
-        Assert.Equal(TimeSpan.FromMinutes(1), CalendarNavigation.NextDateCheckDelay(new DateTime(2026, 10, 19, 12, 0, 0, DateTimeKind.Local)));
-        Assert.Equal(TimeSpan.FromMinutes(1), CalendarNavigation.NextDateCheckDelay(new DateTime(2026, 10, 19, 23, 59, 0, DateTimeKind.Local)));
-        Assert.Equal(TimeSpan.FromSeconds(32), CalendarNavigation.NextDateCheckDelay(new DateTime(2026, 10, 19, 23, 59, 29, DateTimeKind.Local)));
-        Assert.Equal(TimeSpan.FromSeconds(1.5), CalendarNavigation.NextDateCheckDelay(new DateTime(2026, 10, 19, 23, 59, 59, 500, DateTimeKind.Local)));
-    }
-
-    [Fact]
-    public void DateTimerComparesTheDateAgainWithinAMinute()
-    {
-        // Arrange
-        using var view = new ClamCalendarView();
-
-        // Act
-        view.Handler = new TestViewHandler();
-
-        // Assert
-        var timer = ((TestDispatcher)view.Dispatcher).LastTimer;
-        Assert.NotNull(timer);
-        Assert.True(timer.IsRunning);
-        Assert.InRange(timer.Interval, TimeSpan.Zero, TimeSpan.FromMinutes(1));
-
-        // Act
-        timer.Stop();
-        timer.Fire();
-
-        // Assert
-        Assert.True(timer.IsRunning);
-        Assert.InRange(timer.Interval, TimeSpan.Zero, TimeSpan.FromMinutes(1));
-    }
 }

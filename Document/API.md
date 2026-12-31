@@ -82,7 +82,7 @@ Changing `MinDate`, `MaxDate` or `DisabledDates` keeps the selection. A selected
 While `MinDate` is after `MaxDate`, every day is disabled.  
 With `EventDisplayMode` of `Dots` there are no bars and no `+N`, so every tap of the body is a day tap and `EventTapped` and `OverflowTapped` are never raised; read the events of the day from `CalendarDayEventArgs.Day`.  
 The slide animation and the long press timer need a handler, so they are skipped when the view is not attached.  
-While `Today` is not set and the view is attached, the date of the device is checked at midnight and at least once a minute and the month is rebuilt when it changed, so the today mark moves without a reload; the visible range does not change, so `DisplayDateChanged` is not raised.  
+While `Today` is not set, the date of the device is read each time the month is built, so the today mark of a month that stays shown does not move by itself; set `Today` to move it.  
 The first `DisplayDateChanged` is raised while the page is being attached, which can be inside a navigation; a command that refuses to run during a busy state should allow it there.  
 Property changes, changes of the watched collections and the methods that change the view must run on the UI thread; other threads get `InvalidOperationException`.  
 Invalid values are rejected when they are assigned: a negative `MaxVisibleSlots` or `MaxSelectableDays` with `ArgumentOutOfRangeException`, a `HeaderFormat` that cannot format a date with `FormatException`, and `null` for the colors, the button texts and `SelectedDates` with `ArgumentNullException`.  

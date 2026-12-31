@@ -7,8 +7,6 @@ internal static class CalendarNavigation
 {
     private const int DaysPerWeek = CalendarEventPlacer.DaysPerWeek;
 
-    private static readonly TimeSpan DateCheckInterval = TimeSpan.FromMinutes(1);
-
     public static DateOnly FirstOfMonth(DateOnly date) => new(date.Year, date.Month, 1);
 
     public static int MonthIndex(DateOnly date) => (date.Year * 12) + date.Month;
@@ -71,11 +69,5 @@ internal static class CalendarNavigation
 
         var offset = date.DayNumber - range.Start.DayNumber;
         return (offset / DaysPerWeek, offset % DaysPerWeek);
-    }
-
-    public static TimeSpan NextDateCheckDelay(DateTime now)
-    {
-        var untilTomorrow = (TimeSpan.FromDays(1) - now.TimeOfDay) + TimeSpan.FromSeconds(1);
-        return untilTomorrow < DateCheckInterval ? untilTomorrow : DateCheckInterval;
     }
 }

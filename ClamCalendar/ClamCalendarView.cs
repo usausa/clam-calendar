@@ -20,7 +20,7 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
     public static readonly BindableProperty HolidaysProperty = BindableProperty.Create(nameof(Holidays), typeof(IEnumerable<DateOnly>), typeof(ClamCalendarView), propertyChanged: OnHolidaysChanged);
     public static readonly BindableProperty DayLabelsProperty = BindableProperty.Create(nameof(DayLabels), typeof(IReadOnlyDictionary<DateOnly, string>), typeof(ClamCalendarView), propertyChanged: OnMonthInputChanged);
     public static readonly BindableProperty DayAppearancesProperty = BindableProperty.Create(nameof(DayAppearances), typeof(IReadOnlyDictionary<DateOnly, CalendarDayAppearance>), typeof(ClamCalendarView), propertyChanged: OnMonthInputChanged);
-    public static readonly BindableProperty TodayProperty = BindableProperty.Create(nameof(Today), typeof(DateOnly?), typeof(ClamCalendarView), propertyChanged: OnTodayChanged);
+    public static readonly BindableProperty TodayProperty = BindableProperty.Create(nameof(Today), typeof(DateOnly?), typeof(ClamCalendarView), propertyChanged: OnMonthInputChanged);
     public static readonly BindableProperty FirstDayOfWeekProperty = BindableProperty.Create(nameof(FirstDayOfWeek), typeof(DayOfWeek?), typeof(ClamCalendarView), propertyChanged: OnMonthInputChanged);
     public static readonly BindableProperty CultureProperty = BindableProperty.Create(nameof(Culture), typeof(CultureInfo), typeof(ClamCalendarView), propertyChanged: OnCultureChanged);
     public static readonly BindableProperty FixedWeekRowsProperty = BindableProperty.Create(nameof(FixedWeekRows), typeof(bool), typeof(ClamCalendarView), true, propertyChanged: OnMonthInputChanged);
@@ -53,7 +53,6 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
     private CultureInfo formatCulture = CultureInfo.InvariantCulture;
     private CalendarLayout? currentLayout;
     private ICalendarPlatformBridge? platform;
-    private IDispatcherTimer? dateTimer;
     private bool layoutDirty = true;
     private int fittingSlots;
     private bool disposed;
@@ -268,13 +267,6 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
             inputTimer = null;
         }
 
-        if (dateTimer is not null)
-        {
-            dateTimer.Stop();
-            dateTimer.Tick -= OnDateTick;
-            dateTimer = null;
-        }
-
         DeactivateWatchers();
         DetachPlatform();
         renderer?.Dispose();
@@ -288,7 +280,6 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
     {
         CancelInput(true);
         AbortSlide();
-        StopDateTimer();
         DeactivateWatchers();
         DetachPlatform();
         renderer?.Dispose();
@@ -306,7 +297,6 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
             UpdateDisabledDates();
             RebuildMonth(false);
             AnnounceDisplayRange(true);
-            StartDateTimer();
         }
 
         AttachPlatform();
@@ -464,36 +454,6 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
         }
     }
 
-    private void StartDateTimer()
-    {
-        if (disposed || (Handler is null) || (Today is not null))
-        {
-            return;
-        }
-
-        if (dateTimer is null)
-        {
-            dateTimer = Dispatcher.CreateTimer();
-            dateTimer.IsRepeating = false;
-            dateTimer.Tick += OnDateTick;
-        }
-
-        dateTimer.Interval = CalendarNavigation.NextDateCheckDelay(DateTime.Now);
-        dateTimer.Start();
-    }
-
-    private void StopDateTimer() => dateTimer?.Stop();
-
-    private void OnDateTick(object? sender, EventArgs e)
-    {
-        if (Month.Today != DateOnly.FromDateTime(DateTime.Today))
-        {
-            RebuildMonth(false);
-        }
-
-        StartDateTimer();
-    }
-
     private void ActivateWatchers()
     {
         eventsWatcher.Activate();
@@ -553,14 +513,6 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
         {
             view.RebuildMonth();
         }
-    }
-
-    private static void OnTodayChanged(BindableObject bindable, object oldValue, object newValue)
-    {
-        var view = ChangedView(bindable);
-        view.RebuildMonth();
-        view.StopDateTimer();
-        view.StartDateTimer();
     }
 
     private static void OnLayoutInputChanged(BindableObject bindable, object oldValue, object newValue)
