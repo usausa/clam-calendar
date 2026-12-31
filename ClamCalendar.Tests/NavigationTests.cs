@@ -393,6 +393,50 @@ public sealed class NavigationTests
     }
 
     [Fact]
+    public void GeometryReadOnTheChangeOfMonthBelongsToTheNewMonth()
+    {
+        // Arrange
+        using var view = new ClamCalendarView { FirstDayOfWeek = DayOfWeek.Sunday, FixedWeekRows = false, NavigationAnimationEnabled = false };
+        view.DisplayDate = new DateOnly(2026, 9, 1);
+        view.Handler = new TestViewHandler();
+        view.Frame = new Rect(0, 0, 350, 600);
+        var last = new DateOnly(2026, 8, 31);
+        Rect? notified = null;
+        _ = view.GetDayBounds(new DateOnly(2026, 9, 1));
+        view.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ClamCalendarView.Month))
+            {
+                notified = view.GetDayBounds(last);
+            }
+        };
+
+        // Act
+        view.DisplayDate = new DateOnly(2026, 8, 1);
+
+        // Assert
+        Assert.Equal(6, view.Month.Weeks.Count);
+        Assert.True(notified!.Value.Height > 0);
+        Assert.Equal(view.GetDayBounds(last), notified);
+    }
+
+    [Fact]
+    public void ChangingTodayMovesTheMark()
+    {
+        // Arrange
+        using var view = new ClamCalendarView();
+        view.DisplayDate = new DateOnly(2026, 9, 1);
+        view.Today = new DateOnly(2026, 9, 3);
+
+        // Act
+        view.Today = new DateOnly(2026, 9, 4);
+
+        // Assert
+        Assert.False(view.Month.FindDay(new DateOnly(2026, 9, 3))!.IsToday);
+        Assert.True(view.Month.FindDay(new DateOnly(2026, 9, 4))!.IsToday);
+    }
+
+    [Fact]
     public void GeometryIsUnavailableUntilTheViewHasASize()
     {
         // Arrange

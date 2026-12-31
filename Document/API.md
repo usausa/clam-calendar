@@ -13,7 +13,7 @@
 | `DayLabels` | `IReadOnlyDictionary<DateOnly, string>?` | `null` | ✓ | Small text next to the date number, for example the holiday name; changes inside the dictionary are not watched, so assign a new one |
 | `DayAppearances` | `IReadOnlyDictionary<DateOnly, CalendarDayAppearance>?` | `null` | ✓ | Colors of single days that override the style values; changes inside the dictionary are not watched, so assign a new one |
 | `Month` | `CalendarMonth` | | | Month model built from `DisplayDate` and the data properties |
-| `Today` | `DateOnly?` | `null` | ✓ | Overrides the system date for the today mark and `GoToToday`; while it is `null` the today mark follows the date change of the device |
+| `Today` | `DateOnly?` | `null` | ✓ | Overrides the system date for the today mark and `GoToToday` |
 | `EffectiveToday` | `DateOnly` | | | `Today` or the system date |
 | `DayAreaBounds` | `Rect` | | | Area of the day cells in DIP, without the header rows and the week number column; `Rect.Zero` before the view has a size |
 | `SlideOffset`, `SlideOpacity` | `double` | | | Horizontal offset in DIP and opacity of the body while the month slides; `0` and `1` when it does not slide, and both raise `PropertyChanged` on every frame of the animation |
@@ -252,8 +252,8 @@ An event without a row on one of its days is hidden in the whole week. In the vi
 | `Title` | `string` | required | Text of the bar |
 | `StartDate`, `EndDate` | `DateOnly` | required | Inclusive range; an end before the start is treated as a single day |
 | `Style` | `CalendarEventStyle` | `Filled` | `Filled` draws a bar with `BackgroundColor`, `Text` draws the text only |
-| `BackgroundColor` | `Color` | `LightGray` | Color of the bar |
-| `TextColor` | `Color?` | `null` | Color of the text and of the dot of `Text`; `null` draws `Filled` in white and `Text` in `WeekdayTextColor` |
+| `BackgroundColor` | `Color` | `#039BE5` | Color of the bar |
+| `TextColor` | `Color?` | `null` | Color of the text and of the dot of `Text`; `null` draws `Filled` in white or in `#424242` on a light `BackgroundColor`, and `Text` in `WeekdayTextColor` |
 | `LeadingGlyph` | `string?` | `null` | Drawn before the title, for example an emoji |
 | `StartTime` | `TimeSpan?` | `null` | Drawn before the title as `H:mm` |
 | `Tag` | `object?` | `null` | Application data |

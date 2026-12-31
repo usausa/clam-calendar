@@ -431,6 +431,7 @@ public partial class ClamCalendarView : SKCanvasView, IDisposable
             FittingSlots = fittingSlots
         };
         Month = builder.Build(display.Year, display.Month, EffectiveToday, Events, Stamps, Holidays, DayLabels, DayAppearances);
+        layoutDirty = true;
         OnPropertyChanged(nameof(Month));
         InvalidateLayout();
         if (announce)

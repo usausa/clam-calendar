@@ -23,7 +23,7 @@ internal sealed class CalendarRenderer : IDisposable
     private readonly ConditionalWeakTable<CalendarEvent, string> eventTexts = [];
     private readonly Dictionary<int, string> overflowTexts = [];
     private readonly Dictionary<int, string> weekNumberTexts = [];
-    private (int Year, int Month, CultureInfo? Culture, CalendarTextFormat? Format, Func<CalendarMonth, string>? Formatter) titleKey;
+    private (int Year, int Month, CultureInfo? Culture, CalendarTextFormat? Format, Func<CalendarMonth, string>? Formatter, CalendarMonth? Data) titleKey;
     private string title = String.Empty;
     private CultureInfo weekdayCulture = CultureInfo.InvariantCulture;
 
@@ -600,7 +600,7 @@ internal sealed class CalendarRenderer : IDisposable
     }
 
     private Color GetEventTextColor(CalendarEvent calendarEvent) =>
-        calendarEvent.TextColor ?? (calendarEvent.Style == CalendarEventStyle.Text ? style.WeekdayTextColor : Colors.White);
+        calendarEvent.TextColor ?? (calendarEvent.Style == CalendarEventStyle.Text ? style.WeekdayTextColor : calendarEvent.BarTextColor);
 
     private Color GetDateTextColor(CalendarDay day)
     {
@@ -620,7 +620,7 @@ internal sealed class CalendarRenderer : IDisposable
 
     private string GetTitle(CalendarMonth month, CultureInfo culture, CalendarTextFormat format, Func<CalendarMonth, string>? formatter)
     {
-        var key = (month.Year, month.Month, culture, format, formatter);
+        var key = (month.Year, month.Month, culture, format, formatter, formatter is null ? null : month);
         if (titleKey != key)
         {
             title = FormatTitle(month, culture, format, formatter);

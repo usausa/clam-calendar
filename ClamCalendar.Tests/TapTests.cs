@@ -67,6 +67,28 @@ public sealed class TapTests
         Assert.Equal(0, tapped);
     }
 
+    [Fact]
+    public void DayTappedCommandRunsWhenTheSelectionMovesTheMonth()
+    {
+        // Arrange
+        using var view = CreateView([]);
+        view.SelectionMode = CalendarSelectionMode.SingleDate;
+        var executed = new List<DateOnly>();
+        view.DayTappedCommand = new Command<CalendarDayEventArgs>(e => executed.Add(e.Date));
+        view.SelectionChanged += (_, _) => view.DisplayDate = view.SelectedDate ?? view.DisplayDate;
+        var outside = new DateOnly(2026, 10, 1);
+        var bounds = view.GetDayBounds(outside)!.Value;
+        var point = new Point(bounds.X + 10, bounds.Bottom - 5);
+
+        // Act
+        Send(view, SKTouchAction.Pressed, point);
+        Send(view, SKTouchAction.Released, point);
+
+        // Assert
+        Assert.Equal(outside, view.DisplayDate);
+        Assert.Equal(outside, Assert.Single(executed));
+    }
+
     private static ClamCalendarView CreateView(IEnumerable<CalendarEvent> events)
     {
         var view = new ClamCalendarView

@@ -4,7 +4,11 @@ using Microsoft.Maui.Dispatching;
 
 internal sealed class TestDispatcherTimer : IDispatcherTimer
 {
-    public event EventHandler? Tick;
+    public event EventHandler? Tick
+    {
+        add { }
+        remove { }
+    }
 
     public TimeSpan Interval { get; set; }
 
@@ -15,6 +19,4 @@ internal sealed class TestDispatcherTimer : IDispatcherTimer
     public void Start() => IsRunning = true;
 
     public void Stop() => IsRunning = false;
-
-    public void Fire() => Tick?.Invoke(this, EventArgs.Empty);
 }

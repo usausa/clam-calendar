@@ -204,7 +204,7 @@ public partial class ClamCalendarView
         else
         {
             SelectDay(day.Date);
-            Raise(DayTapped, DayTappedCommand, new CalendarDayEventArgs(day), generation);
+            Raise(DayTapped, DayTappedCommand, new CalendarDayEventArgs(day), inputGeneration);
         }
     }
 

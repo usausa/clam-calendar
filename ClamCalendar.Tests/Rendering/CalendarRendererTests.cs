@@ -48,6 +48,35 @@ public sealed class CalendarRendererTests
     }
 
     [Fact]
+    public void HeaderFormatterRunsAgainWhenTheDataOfTheMonthChanges()
+    {
+        // Arrange
+        var titled = new List<int>();
+        var state = new CalendarRenderState
+        {
+            HeaderFormatter = x =>
+            {
+                titled.Add(x.Weeks.Sum(static week => week.Placements.Count));
+                return "Title";
+            }
+        };
+        var style = new CalendarStyle();
+        var date = new DateOnly(2026, 9, 10);
+        var empty = new CalendarLayout(new CalendarMonthBuilder().Build(2026, 9, Today), style, Width, 620);
+        var filled = new CalendarLayout(new CalendarMonthBuilder().Build(2026, 9, Today, [new CalendarEvent { Title = "a", StartDate = date, EndDate = date }]), style, Width, 620);
+        using var renderer = new CalendarRenderer(style);
+        using var surface = SKSurface.Create(new SKImageInfo(Width, 620));
+
+        // Act
+        renderer.Render(surface.Canvas, empty, state);
+        renderer.Render(surface.Canvas, empty, state);
+        renderer.Render(surface.Canvas, filled, state);
+
+        // Assert
+        Assert.Equal([0, 1], titled);
+    }
+
+    [Fact]
     public void HeaderFormatIsParsedOnceUntilItChanges()
     {
         // Arrange
@@ -448,6 +477,33 @@ public sealed class CalendarRendererTests
         Assert.True(ContainsPixel(bitmap, cell, ToSkColor(Colors.Red)));
         Assert.True(ContainsPixel(bitmap, cell, ToSkColor(Colors.Lime)));
         Assert.False(ContainsPixel(bitmap, cell, ToSkColor(Colors.Magenta)));
+    }
+
+    [Theory]
+    [InlineData(null, "#FFFFFF")]
+    [InlineData("#000000", "#FFFFFF")]
+    [InlineData("#D3D3D3", "#424242")]
+    [InlineData("#F6BF26", "#424242")]
+    [InlineData("#33B679", "#FFFFFF")]
+    [InlineData("#FF0000", "#FFFFFF")]
+    public void EventsWithoutATextColorStayReadableOnTheirBar(string? background, string expected)
+    {
+        // Arrange
+        var date = new DateOnly(2026, 9, 10);
+        var calendarEvent = background is null
+            ? new CalendarEvent { Title = "■■■■", StartDate = date, EndDate = date }
+            : new CalendarEvent { Title = "■■■■", StartDate = date, EndDate = date, BackgroundColor = Color.FromArgb(background) };
+
+        var style = new CalendarStyle { EventFontSize = 14 };
+        var month = new CalendarMonthBuilder().Build(2026, 9, Today, [calendarEvent]);
+        var bounds = new CalendarLayout(month, style, Width, 620).GetEventBounds(1, month.Weeks[1].Placements[0]);
+
+        // Act
+        using var bitmap = Render(month, style, new CalendarRenderState(), Width, 620);
+
+        // Assert
+        Assert.True(ContainsPixel(bitmap, new CalendarRect(bounds.X + 5, bounds.Y + 2, bounds.Width - 10, bounds.Height - 4), ToSkColor(Color.FromArgb(expected))));
+        Assert.True(ContainsPixel(bitmap, bounds, ToSkColor(Color.FromArgb(background ?? "#039BE5"))));
     }
 
     [Fact]
