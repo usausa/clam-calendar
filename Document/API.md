@@ -25,7 +25,7 @@
 | `OutsideMonthDaysVisible` | `bool` | `true` | ✓ | Draw the days of the neighboring months; when `false` they stay blank and their events and stamps are dropped |
 | `MaxVisibleSlots` | `int` | `0` | ✓ | Event rows per week; `0` uses the rows that fit the height, and a larger number is reduced to them. Events without a row are counted per day and drawn as `+N` |
 | `SwipeEnabled` | `bool` | `true` | ✓ | Horizontal swipe moves the month |
-| `NavigationAnimationEnabled` | `bool` | `true` | ✓ | Slide animation of the body when the month changes |
+| `NavigationAnimationEnabled` | `bool` | `true` | ✓ | Slide animation of the body when the month changes; off while the animator settings of Android or Reduce Motion of iOS turn animations off |
 | `HeaderVisible` | `bool` | `true` | ✓ | Row with the title and the navigation buttons; set `false` to use a header of the page |
 | `NavigationButtonsVisible` | `bool` | `true` | ✓ | Previous and next buttons |
 | `TodayButtonVisible` | `bool` | `false` | ✓ | Today button next to the next button. The title stays centered in the header whether or not it is shown, and the button is drawn over the title |

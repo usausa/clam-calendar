@@ -142,10 +142,19 @@ public partial class ClamCalendarView
         }
     }
 
+    static partial void ApplyReduceMotion(ref bool enabled);
+
+    private static bool IsMotionEnabled()
+    {
+        var enabled = true;
+        ApplyReduceMotion(ref enabled);
+        return enabled;
+    }
+
     private void StartSlide(int direction)
     {
         AbortSlide();
-        if (!NavigationAnimationEnabled || (Handler is null) || (direction == 0))
+        if (!NavigationAnimationEnabled || (Handler is null) || (direction == 0) || !IsMotionEnabled())
         {
             return;
         }
