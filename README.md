@@ -1,10 +1,10 @@
-# ClamCalendar - Calendar view for .NET MAUI Android
+# ClamCalendar - Calendar view for .NET MAUI Android and iOS
 
 [![NuGet](https://img.shields.io/nuget/v/ClamCalendar.svg)](https://www.nuget.org/packages/ClamCalendar/)
 
 ## 🐚 What is this?
 
-A .NET MAUI month calendar for Android drawn with SkiaSharp on a single canvas.  
+A .NET MAUI month calendar for Android and iOS drawn with SkiaSharp on a single canvas.  
 Month building, event placement, selection and touch handling run in C#, so the view stays light and every visual detail is a style value.  
 
 | 📅 Basic | 🌙 Dark style | 🏷️ Stamps |
